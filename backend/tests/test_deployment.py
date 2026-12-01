@@ -25,6 +25,7 @@ def test_supported_environments():
     {"SERVIQ_DEBUG": "true"},
     {"SERVIQ_SEED_DEMO": "true"},
     {"SERVIQ_EXTERNAL_WRITE": "true"},
+    {"SERVIQ_LLM_ENABLED": "true"},
     {"SERVIQ_REPOSITORY": "memory"},
     {"SERVIQ_DATABASE_URL": "postgresql://example:sentinel@db/fnb_voc"},
     {"SERVIQ_LOCAL_IDENTITIES": ""},
