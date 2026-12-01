@@ -6,7 +6,8 @@ from collections.abc import Callable
 from datetime import datetime
 from uuid import uuid4
 
-from fastapi import FastAPI, Request
+import psycopg
+from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from src.api.errors import error_response, register_error_handlers
@@ -17,6 +18,7 @@ from src.api.routes.decisions import router as decision_router
 from src.api.routes.incidents import router
 from src.api.routes.jobs import router as job_router
 from src.api.routes.llm_calls import router as llm_calls_router
+from src.api.routes.release_evidence import router as release_evidence_router
 from src.api.routes.reviews import router as review_router
 from src.api.routes.settings import router as settings_router
 from src.api.routes.user_validation import router as user_validation_router
@@ -24,6 +26,7 @@ from src.application.dashboard.queries import DashboardQueries
 from src.application.incidents.service import IncidentService
 from src.application.ports.identity_provider import IdentityProvider
 from src.application.ports.repositories import IncidentRepository
+from src.config.deployment import validate_deployment
 from src.domain.config.resolution import ConfigResolver
 from src.domain.incidents.enums import IncidentStatus, Severity
 from src.domain.incidents.models import Incident, StateTransition
@@ -33,6 +36,7 @@ from src.infrastructure.dashboard_projection import (
     MemoryDashboardProjection,
     PostgresDashboardProjection,
 )
+from src.infrastructure.migrations import schema_version
 from src.infrastructure.repositories.in_memory_incident_repository import (
     InMemoryIncidentRepository,
 )
@@ -85,7 +89,10 @@ def create_app(
     seed_demo: bool = False,
     identity_provider: IdentityProvider | None = None,
 ) -> FastAPI:
+    environment = validate_deployment(os.environ, seed_demo=seed_demo)
     app = FastAPI(title="ServIQ API", version="0.4.1")
+    app.state.deployment_environment = environment
+    app.include_router(release_evidence_router)
     app.include_router(llm_calls_router)
     app.include_router(agent_runs_router)
     app.include_router(user_validation_router)
@@ -103,7 +110,7 @@ def create_app(
     app.state.dashboard_queries = DashboardQueries(projection, clock=lambda: app.state.service.clock())
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+        allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"] if environment in {"local", "test"} else [],
         allow_methods=["GET", "POST"],
         allow_headers=["Content-Type", "X-Request-ID", "Authorization", "Idempotency-Key"],
         expose_headers=["X-Request-ID"],
@@ -140,6 +147,18 @@ def create_app(
     @app.get("/api/v1/health", tags=["health"])
     def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    @app.get("/api/v1/readiness", tags=["health"], include_in_schema=False)
+    def readiness(response: Response) -> dict[str, str | int | None]:
+        version = None
+        if isinstance(repo, PostgresIncidentRepository):
+            try:
+                version = schema_version(repo.dsn)
+            except psycopg.Error:
+                pass
+        if version is None:
+            response.status_code = 503
+        return {"status": "READY" if version is not None else "NOT_READY", "migration_version": version}
 
     return app
 

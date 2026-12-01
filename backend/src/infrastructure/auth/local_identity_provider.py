@@ -12,8 +12,10 @@ class LocalIdentityProvider:
         self, identities: dict[str, Principal] | None = None,
         default: Principal | None = None, *, environment: str = "development",
     ):
-        if environment not in {"development", "test"}:
-            raise RuntimeError("로컬 인증은 development/test에서만 허용됩니다.")
+        if environment not in {"development", "test", "staging"}:
+            raise RuntimeError("UNSUPPORTED_LOCAL_IDENTITY_ENVIRONMENT")
+        if environment == "staging" and (not identities or default is not None):
+            raise RuntimeError("STAGING_EXPLICIT_AUTHENTICATION_REQUIRED")
         self.identities = dict(identities or {})
         self.default = default
 
@@ -30,16 +32,21 @@ class LocalIdentityProvider:
 
 
 def configured_identity_provider() -> LocalIdentityProvider:
-    environment = os.getenv("SERVIQ_ENV", "development")
+    environment = os.getenv("SERVIQ_ENV", "development").lower()
+    if environment in {"local", "dev"}:
+        environment = "development"
     if os.getenv("SERVIQ_IDENTITY_PROVIDER", "local") != "local":
         raise RuntimeError("OIDC 공급자는 아직 연결되지 않았습니다.")
     configured = os.getenv("SERVIQ_LOCAL_IDENTITIES")
     if configured is not None:
-        values = json.loads(configured)
-        identities = {
-            token: Principal(**value) for token, value in values.items()
-            if token.strip()
-        }
+        try:
+            values = json.loads(configured)
+            identities = {
+                token: Principal(**value) for token, value in values.items()
+                if token.strip()
+            }
+        except (TypeError, ValueError, AttributeError):
+            raise RuntimeError("INVALID_LOCAL_IDENTITY_CONFIGURATION") from None
         if not identities or len(identities) != len(values):
             raise ValueError("로컬 인증 설정에 유효한 계정이 필요합니다.")
         return LocalIdentityProvider(identities, environment=environment)

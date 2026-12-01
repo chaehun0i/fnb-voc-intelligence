@@ -334,7 +334,10 @@ def local_llm_config(environ=None):
 
 
 def configured_llm_executor(recorder=None):
-    router = ProviderRouter({"gemini": GeminiProvider(), "ollama": OllamaProvider()})
+    providers = {}
+    if os.getenv("SERVIQ_ENV", "development").lower() != "staging":
+        providers = {"gemini": GeminiProvider(), "ollama": OllamaProvider()}
+    router = ProviderRouter(providers)
     return RoutedLLMExecutor(router, recorder=recorder)
 
 

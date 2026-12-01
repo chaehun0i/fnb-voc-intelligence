@@ -250,3 +250,48 @@ jobs:
       - name: CI 프로젝트의 컨테이너와 테스트 볼륨 정리
         if: always()
         run: docker compose --project-name serviq-ci --profile serviq down --volumes
+
+  staging:
+    name: Staging 리허설과 Release Evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      STAGING_DB_PASSWORD: ephemeral-ci-only
+      STAGING_IDENTITIES: '{"rehearsal-ci-only":{"principal_id":"staging-admin","tenant_id":"staging-synthetic","roles":["HQ_ADMIN"]}}'
+      STAGING_CODE_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v10.2.0
+      - name: 전용 프로젝트 설정 및 이미지 시작
+        run: |
+          mkdir -p .staging-evidence
+          docker compose --project-name serviq-staging -f compose.staging.yaml config --quiet
+          docker compose --project-name serviq-staging -f compose.staging.yaml up --build --detach --wait --wait-timeout 180
+      - name: Worker 중단 시 준비 상태 실패 확인
+        run: |
+          docker compose --project-name serviq-staging -f compose.staging.yaml stop worker
+          if python -m scripts.serviq_staging_readiness; then exit 1; fi
+          docker compose --project-name serviq-staging -f compose.staging.yaml start worker
+          python -m scripts.serviq_staging_readiness
+      - name: DB 및 Worker 기반 리허설과 Evidence 기록
+        run: uv run --extra dev python -m scripts.serviq_staging_evidence --code-sha "$STAGING_CODE_SHA" --output .staging-evidence/latest.json
+      - name: 실제 nginx Evidence 권한 및 결과 확인
+        run: |
+          url=http://127.0.0.1:28082/api/v1/release-evidence
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$url")" = 401
+          curl -fsS -H 'Authorization: Bearer rehearsal-ci-only' "$url" |
+            python -c 'import json,sys; e=json.load(sys.stdin); assert e["local_rehearsal_status"] == "PASS"; assert e["remote_deployment_status"] == "NOT_DEPLOYED"'
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: staging-release-evidence
+          path: .staging-evidence/latest.json
+          if-no-files-found: ignore
+      - name: 전용 Staging 테스트 볼륨 정리
+        if: always()
+        run: docker compose --project-name serviq-staging -f compose.staging.yaml down --volumes

@@ -124,6 +124,8 @@ Day 30 현재 MVP 단계는 **AX/AI MVP Release Candidate**입니다. Incident�
 
 Day 31은 **실제 사용자 검증을 수행하고 AX friction을 측정할 수 있는 기반**입니다. 동의 기반 과업 Session·서버 상태와 결합한 Journey·선택형 RAW Feedback·표본 수/측정 가능성을 표시하는 지표는 [User Validation 가이드](docs/serviq_user_validation.md)를 참고하세요. Synthetic 검증과 실제 사용자 관찰을 별도로 집계하며, 실제 사용자 검증은 **NOT YET PERFORMED**입니다.
 
+Day 32의 격리 Compose 구성, 합성 리허설과 관리자 Release Evidence는 [Staging 리허설 가이드](docs/serviq_staging_release.md)를 참고하세요.
+
 ### 처음 체험하는 순서
 
 실제 API 모드에서 로그인 → 매장 확인 → [샘플 또는 Excel/CSV 입력](docs/serviq_onboarding_import.md) → 시작 체크리스트의 Incident 열기 → 조사 시작 → AI Brief/근거/다음 행동 확인 → 기존 Review에서 승인/반려 → 내부 실행 기록/Verification 결과 확인 순서입니다. 승인 ≠ 실행이며 실행은 INTERNAL_RECORD_ONLY, 검증은 SIMULATED입니다. 서버 오류를 Mock으로 대체하지 않습니다. 후속은 사용자 과업 관찰과 AX friction 개선·Productionization입니다.
