@@ -1,0 +1,33 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { expect, it, vi } from "vitest";
+import { ReleaseEvidence, releaseEvidencePreview } from "./ReleaseEvidence";
+
+it.each([
+  ["loading", "배포 증거 조회 중"],
+  ["empty", "기록된 배포 증거가 없습니다"],
+  ["error", "배포 증거를 조회하지 못했습니다"],
+] as const)("renders the %s state", (status, message) => {
+  render(<ReleaseEvidence state={{ status }} />);
+  expect(screen.getByText(message)).toBeInTheDocument();
+});
+
+it("labels mock evidence without promoting release state", () => {
+  render(<ReleaseEvidence state={releaseEvidencePreview} preview />);
+  expect(screen.getByText("화면 예시 · 실제 배포 기록 없음")).toBeInTheDocument();
+  expect(screen.getByText("일부 증거 미확인")).toBeInTheDocument();
+  expect(screen.getByText("NOT_DEPLOYED")).toBeInTheDocument();
+  expect(screen.getByText("LOCAL_DEV")).toBeInTheDocument();
+});
+
+it("shows blocked evidence", () => {
+  if (!("evidence" in releaseEvidencePreview)) throw new Error("Missing preview evidence");
+  render(<ReleaseEvidence state={{ status: "blocked", evidence: releaseEvidencePreview.evidence }} />);
+  expect(screen.getByText("필수 검증 차단")).toBeInTheDocument();
+});
+
+it("retries the real lookup from the error state", () => {
+  const retry = vi.fn();
+  render(<ReleaseEvidence state={{ status: "error" }} onRetry={retry} />);
+  fireEvent.click(screen.getByRole("button"));
+  expect(retry).toHaveBeenCalledOnce();
+});
