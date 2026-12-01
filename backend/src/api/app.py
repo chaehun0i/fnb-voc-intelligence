@@ -6,7 +6,8 @@ from collections.abc import Callable
 from datetime import datetime
 from uuid import uuid4
 
-from fastapi import FastAPI, Request
+import psycopg
+from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from src.api.errors import error_response, register_error_handlers
@@ -34,6 +35,7 @@ from src.infrastructure.dashboard_projection import (
     MemoryDashboardProjection,
     PostgresDashboardProjection,
 )
+from src.infrastructure.migrations import schema_version
 from src.infrastructure.repositories.in_memory_incident_repository import (
     InMemoryIncidentRepository,
 )
@@ -142,6 +144,18 @@ def create_app(
     @app.get("/api/v1/health", tags=["health"])
     def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    @app.get("/api/v1/readiness", tags=["health"], include_in_schema=False)
+    def readiness(response: Response) -> dict[str, str | int | None]:
+        version = None
+        if isinstance(repo, PostgresIncidentRepository):
+            try:
+                version = schema_version(repo.dsn)
+            except psycopg.Error:
+                pass
+        if version is None:
+            response.status_code = 503
+        return {"status": "READY" if version is not None else "NOT_READY", "migration_version": version}
 
     return app
 

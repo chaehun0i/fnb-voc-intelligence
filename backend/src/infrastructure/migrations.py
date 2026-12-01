@@ -7,6 +7,24 @@ from importlib.resources import files
 import psycopg
 
 
+def migration_manifest() -> dict[str, str]:
+    """Checksums for the SQL resources shipped with this image."""
+    return {
+        item.name: hashlib.sha256(item.read_text(encoding="utf-8").encode()).hexdigest()
+        for item in sorted(files("db.migrations").iterdir(), key=lambda item: item.name)
+        if item.name.endswith(".sql")
+    }
+
+
+def schema_version(dsn: str) -> int | None:
+    expected = migration_manifest()
+    with psycopg.connect(dsn, connect_timeout=3, options="-c statement_timeout=3000") as connection:
+        rows = connection.execute("SELECT name,checksum FROM serviq_schema_migrations").fetchall()
+    if not expected or dict(rows) != expected:
+        return None
+    return max(int(name.split("_", 1)[0]) for name in expected)
+
+
 def migration_sql() -> str:
     """실행 위치와 관계없이 설치된 SQL 리소스를 읽습니다."""
     root = files("db.migrations")
