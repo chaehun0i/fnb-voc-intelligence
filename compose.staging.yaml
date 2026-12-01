@@ -12,7 +12,10 @@ x-staging-environment: &staging-environment
   GENERATOR_PROVIDER: fake
 
 x-backend: &backend
-  build: .
+  build:
+    context: .
+    labels:
+      org.opencontainers.image.revision: ${STAGING_CODE_SHA:-unverified}
   image: ${STAGING_BACKEND_IMAGE:-serviq-staging-backend:local}
   environment: *staging-environment
 
@@ -63,6 +66,8 @@ services:
     build:
       context: .
       dockerfile: frontend/Dockerfile
+      labels:
+        org.opencontainers.image.revision: ${STAGING_CODE_SHA:-unverified}
       args:
         VITE_API_MODE: http
         VITE_API_BASE_URL: /api/v1
