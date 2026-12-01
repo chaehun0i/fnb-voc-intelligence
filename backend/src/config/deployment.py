@@ -23,7 +23,7 @@ def validate_deployment(env: Mapping[str, str], *, seed_demo: bool = False) -> s
     try:
         database = urlsplit(env.get("SERVIQ_DATABASE_URL", ""))
         valid_database = database.scheme in {"postgresql", "postgres"} and bool(
-            database.hostname and database.path == "/serviq_staging"
+            database.hostname and database.path == "/serviq_staging_validation"
         )
     except ValueError:
         valid_database = False

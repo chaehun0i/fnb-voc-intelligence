@@ -8,7 +8,7 @@ def staging():
     return {
         "SERVIQ_ENV": "staging",
         "SERVIQ_REPOSITORY": "postgres",
-        "SERVIQ_DATABASE_URL": "postgresql://example:sentinel@db/serviq_staging",
+        "SERVIQ_DATABASE_URL": "postgresql://example:sentinel@db/serviq_staging_validation",
         "SERVIQ_IDENTITY_PROVIDER": "local",
         "SERVIQ_LOCAL_IDENTITIES": "configured",
     }

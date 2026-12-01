@@ -1,0 +1,76 @@
+name: serviq-staging
+
+x-staging-environment: &staging-environment
+  SERVIQ_ENV: staging
+  SERVIQ_REPOSITORY: postgres
+  SERVIQ_DATABASE_URL: postgresql://serviq_staging:${STAGING_DB_PASSWORD:?set STAGING_DB_PASSWORD}@db:5432/serviq_staging_validation
+  SERVIQ_IDENTITY_PROVIDER: local
+  SERVIQ_LOCAL_IDENTITIES: ${STAGING_IDENTITIES:?set STAGING_IDENTITIES}
+  SERVIQ_SEED_DEMO: "false"
+  SERVIQ_EXTERNAL_WRITE: "false"
+  EMBEDDING_PROVIDER: fake
+  GENERATOR_PROVIDER: fake
+
+x-backend: &backend
+  build: .
+  image: ${STAGING_BACKEND_IMAGE:-serviq-staging-backend:local}
+  environment: *staging-environment
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: serviq_staging_validation
+      POSTGRES_USER: serviq_staging
+      POSTGRES_PASSWORD: ${STAGING_DB_PASSWORD:?set STAGING_DB_PASSWORD}
+    volumes:
+      - staging_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "serviq_staging", "-d", "serviq_staging_validation"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  init:
+    <<: *backend
+    command: ["python", "-m", "src.infrastructure.migrations"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *backend
+    working_dir: /app/backend
+    command: ["fastapi", "run", "--host", "0.0.0.0", "--port", "8000"]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  worker:
+    <<: *backend
+    command: ["python", "-m", "src.infrastructure.jobs.runtime"]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+  frontend:
+    image: ${STAGING_FRONTEND_IMAGE:-serviq-staging-frontend:local}
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_API_MODE: http
+        VITE_API_BASE_URL: /api/v1
+    ports:
+      - "127.0.0.1:${STAGING_FRONTEND_PORT:-28082}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  staging_data:
