@@ -24,6 +24,7 @@ from src.application.dashboard.queries import DashboardQueries
 from src.application.incidents.service import IncidentService
 from src.application.ports.identity_provider import IdentityProvider
 from src.application.ports.repositories import IncidentRepository
+from src.config.deployment import validate_deployment
 from src.domain.config.resolution import ConfigResolver
 from src.domain.incidents.enums import IncidentStatus, Severity
 from src.domain.incidents.models import Incident, StateTransition
@@ -85,6 +86,7 @@ def create_app(
     seed_demo: bool = False,
     identity_provider: IdentityProvider | None = None,
 ) -> FastAPI:
+    environment = validate_deployment(os.environ, seed_demo=seed_demo)
     app = FastAPI(title="ServIQ API", version="0.4.1")
     app.include_router(llm_calls_router)
     app.include_router(agent_runs_router)
@@ -103,7 +105,7 @@ def create_app(
     app.state.dashboard_queries = DashboardQueries(projection, clock=lambda: app.state.service.clock())
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+        allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"] if environment in {"local", "test"} else [],
         allow_methods=["GET", "POST"],
         allow_headers=["Content-Type", "X-Request-ID", "Authorization", "Idempotency-Key"],
         expose_headers=["X-Request-ID"],
