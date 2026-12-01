@@ -16,7 +16,7 @@ it("labels mock evidence without promoting release state", () => {
   expect(screen.getByText("화면 예시 · 실제 배포 기록 없음")).toBeInTheDocument();
   expect(screen.getByText("일부 증거 미확인")).toBeInTheDocument();
   expect(screen.getByText("NOT_DEPLOYED")).toBeInTheDocument();
-  expect(screen.getByText("LOCAL_DEV")).toBeInTheDocument();
+  expect(screen.getByText("DRAFT")).toBeInTheDocument();
 });
 
 it("shows blocked evidence", () => {

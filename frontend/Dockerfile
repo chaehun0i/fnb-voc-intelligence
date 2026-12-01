@@ -7,8 +7,10 @@ COPY frontend/ ./
 
 ARG VITE_API_MODE=http
 ARG VITE_API_BASE_URL=/api/v1
+ARG VITE_STAGING_LOGIN=false
 ENV VITE_API_MODE=${VITE_API_MODE} \
-    VITE_API_BASE_URL=${VITE_API_BASE_URL}
+    VITE_API_BASE_URL=${VITE_API_BASE_URL} \
+    VITE_STAGING_LOGIN=${VITE_STAGING_LOGIN}
 RUN npm run build
 
 FROM nginxinc/nginx-unprivileged:stable-alpine AS runtime

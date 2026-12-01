@@ -15,7 +15,7 @@ def validate_deployment(env: Mapping[str, str], *, seed_demo: bool = False) -> s
         raise RuntimeError("PRODUCTION_IDENTITY_PROVIDER_UNAVAILABLE")
     if seed_demo or any(
         env.get(name, "false").lower() != "false"
-        for name in ("SERVIQ_SEED_DEMO", "SERVIQ_DEBUG", "SERVIQ_EXTERNAL_WRITE")
+        for name in ("SERVIQ_SEED_DEMO", "SERVIQ_DEBUG", "SERVIQ_EXTERNAL_WRITE", "SERVIQ_LLM_ENABLED")
     ):
         raise RuntimeError("UNSAFE_STAGING_CONFIGURATION")
     if env.get("SERVIQ_REPOSITORY") != "postgres":

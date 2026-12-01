@@ -20,14 +20,14 @@ class ReleaseEvidence(BaseModel):
     git_sha: GitSha
     created_at: AwareDatetime
     verified_at: AwareDatetime | None = None
-    release_state: Literal["LOCAL_DEV"] = "LOCAL_DEV"
+    release_state: Literal["DRAFT"] = "DRAFT"
     remote_deployment_status: Literal["NOT_DEPLOYED"] = "NOT_DEPLOYED"
     backend_image_reference: ImageReference | None = None
     backend_image_digest: Digest | None = None
     frontend_image_reference: ImageReference | None = None
     frontend_image_digest: Digest | None = None
     migration_version: Annotated[int, Field(gt=0)] | None = None
-    config_schema_version: Literal[1] = 1
+    config_schema_version: int | None = None
     golden_scenario_version: Literal["day30"] = "day30"
     validation_task_version: Literal["1"] = "1"
     ci_run_reference: Annotated[str, Field(pattern=r"^[0-9]{1,20}$")] | None = None

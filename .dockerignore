@@ -1,4 +1,5 @@
 .git
+.staging-evidence
 .venv
 .pytest_cache
 .pytest_*

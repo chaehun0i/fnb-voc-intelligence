@@ -6,6 +6,8 @@ from importlib.resources import files
 
 import psycopg
 
+from src.config.deployment import validate_deployment
+
 
 def migration_manifest() -> dict[str, str]:
     """Checksums for the SQL resources shipped with this image."""
@@ -59,6 +61,7 @@ def migrate(dsn: str) -> None:
 
 
 def main() -> None:
+    validate_deployment(os.environ)
     dsn = os.environ.get("SERVIQ_DATABASE_URL")
     if not dsn:
         raise SystemExit("SERVIQ_DATABASE_URL을 설정해 주세요.")

@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { AppShell } from "./AppShell";
 import { PageErrorBoundary } from "../components/PageErrorBoundary";
 import { StateMessage } from "../components/ui";
-import { apiMode } from "../shared/api";
+import { apiBaseUrl, apiMode, setStagingToken, stagingLogin } from "../shared/api";
 import { intakeStatus } from "../features/data/api";
 import { ValidationMode } from "../features/ai/ValidationMode";
 
@@ -24,6 +24,42 @@ function currentPage(): { route: Route; incidentId?: string } {
   return { route: routes.includes(path as Route) ? path as Route : "dashboard", incidentId: new URLSearchParams(query).get("incident") ?? undefined };
 }
 export function App() {
+  const [authenticated, setAuthenticated] = useState(!stagingLogin);
+  return authenticated ? <OperationalApp /> : <StagingLogin onSuccess={() => setAuthenticated(true)} />;
+}
+
+function StagingLogin({ onSuccess }: { onSuccess: () => void }) {
+  const [error, setError] = useState(false);
+  const [pending, setPending] = useState(false);
+  return <main className="page">
+    <form className="panel" onSubmit={async (event) => {
+      event.preventDefault();
+      const token = String(new FormData(event.currentTarget).get("token") ?? "").trim();
+      setError(false);
+      setPending(true);
+      try {
+        const response = await fetch(apiBaseUrl + "/incidents", {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: "no-store",
+        });
+        if (!response.ok) throw new Error("STAGING_AUTH_FAILED");
+        setStagingToken(token);
+        onSuccess();
+      } catch {
+        setError(true);
+      } finally {
+        setPending(false);
+      }
+    }}>
+      <h1>Staging 접속</h1>
+      <label>접근 토큰 <input type="password" name="token" autoComplete="off" required /></label>
+      <button type="submit" disabled={pending}>접속</button>
+      {error && <p role="alert">Staging 접속을 확인하지 못했습니다.</p>}
+    </form>
+  </main>;
+}
+
+function OperationalApp() {
   const [page, setPage] = useState(currentPage);
   const [refresh, setRefresh] = useState(0);
   useEffect(() => {

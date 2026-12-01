@@ -18,6 +18,7 @@ from src.api.routes.decisions import router as decision_router
 from src.api.routes.incidents import router
 from src.api.routes.jobs import router as job_router
 from src.api.routes.llm_calls import router as llm_calls_router
+from src.api.routes.release_evidence import router as release_evidence_router
 from src.api.routes.reviews import router as review_router
 from src.api.routes.settings import router as settings_router
 from src.api.routes.user_validation import router as user_validation_router
@@ -90,6 +91,8 @@ def create_app(
 ) -> FastAPI:
     environment = validate_deployment(os.environ, seed_demo=seed_demo)
     app = FastAPI(title="ServIQ API", version="0.4.1")
+    app.state.deployment_environment = environment
+    app.include_router(release_evidence_router)
     app.include_router(llm_calls_router)
     app.include_router(agent_runs_router)
     app.include_router(user_validation_router)

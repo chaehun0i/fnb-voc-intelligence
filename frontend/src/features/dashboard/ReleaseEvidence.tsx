@@ -26,7 +26,7 @@ export const releaseEvidencePreview: EvidenceState = {
   evidence: {
     environment: "LOCAL",
     git_sha: null,
-    release_state: "LOCAL_DEV",
+    release_state: "DRAFT",
     local_rehearsal_status: "NOT_VERIFIED",
     remote_deployment_status: "NOT_DEPLOYED",
     readiness: "NOT_READY",

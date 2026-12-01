@@ -43,6 +43,14 @@ services:
 
   api:
     <<: *backend
+    environment:
+      <<: *staging-environment
+      SERVIQ_RELEASE_EVIDENCE_FILE: /release-evidence/latest.json
+    volumes:
+      - type: bind
+        source: ${STAGING_EVIDENCE_DIR:-./.staging-evidence}
+        target: /release-evidence
+        read_only: true
     working_dir: /app/backend
     command: ["fastapi", "run", "--host", "0.0.0.0", "--port", "8000"]
     depends_on:
@@ -71,6 +79,7 @@ services:
       args:
         VITE_API_MODE: http
         VITE_API_BASE_URL: /api/v1
+        VITE_STAGING_LOGIN: "true"
     ports:
       - "127.0.0.1:${STAGING_FRONTEND_PORT:-28082}:8080"
     depends_on:
