@@ -4,7 +4,6 @@ import argparse
 import json
 import sys
 from datetime import UTC, datetime
-from hashlib import sha256
 from pathlib import Path
 
 from scripts.serviq_staging_rehearsal import COMPOSE, rehearse, run
@@ -12,10 +11,9 @@ from scripts.serviq_staging_rehearsal import COMPOSE, rehearse, run
 from src.application.release_evidence import (
     ReleaseEvidence,
     SecurityEvidence,
-    SecurityScan,
+    npm_scan,
     save_evidence,
 )
-from src.application.security_gate import DependencyCounts
 
 
 def image(service, sha):
@@ -27,26 +25,6 @@ def image(service, sha):
     return (
         run("docker", "inspect", "--format", "{{.Config.Image}}", container),
         run("docker", "inspect", "--format", "{{.Image}}", container),
-    )
-
-
-def npm_scan(path, version, sha):
-    with path.open("rb") as handle:
-        raw = handle.read(2_000_001)
-    if len(raw) > 2_000_000:
-        raise ValueError("NPM_AUDIT_SIZE_LIMIT")
-    audit = json.loads(raw)
-    counts = None
-    if audit.get("status") == "COMPLETED":
-        values = audit["counts"]
-        counts = DependencyCounts(**{key: values[key] for key in ("critical", "high", "moderate")})
-    return SecurityScan(
-        release_id=sha, git_sha=sha, scan_type="NPM_AUDIT", scanner_version=version,
-        scan_timestamp=datetime.fromtimestamp(path.stat().st_mtime, UTC),
-        result="NOT_RUN" if counts is None else "FAIL" if counts.critical or counts.high else "PASS",
-        counts=counts, artifact_reference="npm-audit.json",
-        artifact_checksum="sha256:" + sha256(raw).hexdigest(),
-        known_limitations=("LOCKFILE_ONLY", "DEPLOYMENT_IMPACT_NOT_VERIFIED"),
     )
 
 

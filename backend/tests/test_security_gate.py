@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 import pytest
 from pydantic import ValidationError
 
-from src.application.release_evidence import ReleaseEvidence, present_evidence
+from src.application.release_evidence import ReleaseEvidence, npm_scan, present_evidence
 from src.application.security_gate import (
     REQUIRED_CHECKS,
     DependencyCounts,
@@ -74,8 +74,6 @@ def test_local_identity_cannot_enable_remote_staging():
 
 def test_scan_records_cleanup_safe_evidence(tmp_path):
     from hashlib import sha256
-
-    from scripts.serviq_staging_evidence import npm_scan
 
     artifact = tmp_path / "npm-audit.json"
     artifact.write_bytes(b'{"status":"COMPLETED","counts":{"critical":0,"high":1,"moderate":2}}')
