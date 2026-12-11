@@ -31,3 +31,13 @@ it("retries the real lookup from the error state", () => {
   fireEvent.click(screen.getByRole("button"));
   expect(retry).toHaveBeenCalledOnce();
 });
+
+it("does not infer a security pass from legacy evidence", () => {
+  if (!("evidence" in releaseEvidencePreview)) throw new Error("Missing preview evidence");
+  const evidence = { ...releaseEvidencePreview.evidence, security_result: "PASS" as const };
+  delete evidence.security_readiness;
+  render(<ReleaseEvidence state={{ status: "partial", evidence }} />);
+  expect(screen.getByText("상세 검증 증거 없음")).toBeInTheDocument();
+  expect(screen.getAllByText("NOT_RUN")).toHaveLength(5);
+  expect(screen.queryByText("GO")).not.toBeInTheDocument();
+});
