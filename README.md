@@ -131,3 +131,5 @@ Day 32의 격리 Compose 구성, 합성 리허설과 관리자 Release Evidence�
 실제 API 모드에서 로그인 → 매장 확인 → [샘플 또는 Excel/CSV 입력](docs/serviq_onboarding_import.md) → 시작 체크리스트의 Incident 열기 → 조사 시작 → AI Brief/근거/다음 행동 확인 → 기존 Review에서 승인/반려 → 내부 실행 기록/Verification 결과 확인 순서입니다. 승인 ≠ 실행이며 실행은 INTERNAL_RECORD_ONLY, 검증은 SIMULATED입니다. 서버 오류를 Mock으로 대체하지 않습니다. 후속은 사용자 과업 관찰과 AX friction 개선·Productionization입니다.
 
 사용자 과업 관찰은 HTTP 모드의 **사용자 과업 검증 참여**에서 매장·과업을 선택하고 동의한 뒤 시작합니다. 기존 화면에서 스스로 판단하고 의견을 남긴 뒤 **과업 완료 확인**을 요청하세요. 서버가 실제 결정/검증 결과를 확인하며 페이지 조회만으로 완료하지 않습니다. 관리자는 Dashboard의 **사용자 검증 지표 조회**에서 매장과 사용자 관찰/Synthetic 자료를 구분해 볼 수 있습니다. 이름·원문 입력을 수집하지 않으며 자동화 smoke는 사용자 참여로 집계하지 않습니다.
+
+- [Day 33 보안 게이트와 스테이징 준비](docs/serviq_security_release_gate.md)
