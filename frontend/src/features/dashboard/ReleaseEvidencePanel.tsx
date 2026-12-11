@@ -21,7 +21,7 @@ export function ReleaseEvidencePanel() {
           || evidence.remote_deployment_status !== "NOT_DEPLOYED" || !Array.isArray(evidence.known_limitations)) {
         throw new Error("INVALID_RELEASE_EVIDENCE");
       }
-      const status = evidence.local_rehearsal_status === "FAIL" ? "blocked"
+      const status = (evidence.local_rehearsal_status === "FAIL" || evidence.security_readiness?.production_readiness === "NO_GO") ? "blocked"
         : evidence.local_rehearsal_status === "PASS" ? "ready" : "partial";
       setState({ status, evidence });
     } catch {

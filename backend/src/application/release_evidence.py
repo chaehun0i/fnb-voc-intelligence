@@ -5,7 +5,12 @@ from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
-from src.application.security_gate import DependencyCounts, SecurityCheck
+from src.application.security_gate import (
+    CheckStatus,
+    DependencyCounts,
+    SecurityCheck,
+    release_blockers,
+)
 
 Check = Literal["PASS", "FAIL", "NOT_VERIFIED"]
 GitSha = Annotated[str, Field(pattern=r"^[a-f0-9]{40}$")]
@@ -102,6 +107,62 @@ class ReleaseEvidence(BaseModel):
         if self.verified_at and self.verified_at < self.created_at:
             raise ValueError("INVALID_EVIDENCE_TIMESTAMP")
         return self
+
+
+class SecurityReadiness(BaseModel):
+    dependency_status: CheckStatus
+    critical_count: int | None
+    high_count: int | None
+    moderate_count: int | None
+    scan_timestamp: AwareDatetime | None
+    authentication_status: CheckStatus
+    tenant_isolation_status: CheckStatus
+    secret_exposure_status: CheckStatus
+    staging_access_status: CheckStatus
+    release_blockers: list[str]
+    verification_source: Literal["RELEASE_EVIDENCE"] = "RELEASE_EVIDENCE"
+    production_readiness: Literal["NO_GO"] = "NO_GO"
+
+
+class ReleaseEvidenceResponse(ReleaseEvidence):
+    security_readiness: SecurityReadiness
+
+
+def present_evidence(evidence: ReleaseEvidence) -> ReleaseEvidenceResponse:
+    security = evidence.security_evidence or SecurityEvidence()
+    scans = [scan for scan in security.scans if scan.counts is not None]
+    totals = DependencyCounts(
+        critical=sum(scan.counts.critical for scan in scans if scan.counts),
+        high=sum(scan.counts.high for scan in scans if scan.counts),
+        moderate=sum(scan.counts.moderate for scan in scans if scan.counts),
+    ) if scans else None
+    dependency_status: CheckStatus = (
+        "FAIL" if any(scan.result == "FAIL" for scan in scans)
+        else "PASS" if len(scans) == 2
+        else "NOT_RUN"
+    )
+    checks = {
+        "dependency": SecurityCheck(status=dependency_status),
+        "authentication": security.authentication,
+        "tenant_isolation": security.tenant_isolation,
+        "secret_exposure": security.secret_exposure,
+        "staging_access": security.staging_access,
+    }
+    readiness = SecurityReadiness(
+        dependency_status=dependency_status,
+        critical_count=totals.critical if totals else None,
+        high_count=totals.high if totals else None,
+        moderate_count=totals.moderate if totals else None,
+        scan_timestamp=max((scan.scan_timestamp for scan in scans), default=None),
+        authentication_status=security.authentication.status,
+        tenant_isolation_status=security.tenant_isolation.status,
+        secret_exposure_status=security.secret_exposure.status,
+        staging_access_status=security.staging_access.status,
+        release_blockers=release_blockers(
+            checks, totals, remote_staging_verified=False, real_user_verified=False
+        ),
+    )
+    return ReleaseEvidenceResponse(**evidence.model_dump(), security_readiness=readiness)
 
 
 def save_evidence(path: Path, evidence: ReleaseEvidence) -> None:
