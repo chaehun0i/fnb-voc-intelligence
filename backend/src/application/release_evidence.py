@@ -5,12 +5,50 @@ from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
+from src.application.security_gate import DependencyCounts, SecurityCheck
+
 Check = Literal["PASS", "FAIL", "NOT_VERIFIED"]
 GitSha = Annotated[str, Field(pattern=r"^[a-f0-9]{40}$")]
 Digest = Annotated[str, Field(pattern=r"^sha256:[a-f0-9]{64}$")]
 ImageReference = Annotated[str, Field(max_length=200, pattern=r"^[a-zA-Z0-9][a-zA-Z0-9._/:@-]*$")]
 Limit = Literal["REMOTE_NOT_DEPLOYED", "REAL_USER_NOT_PERFORMED", "SIMULATED_VERIFICATION",
                 "INTERNAL_RECORD_ONLY", "RECURRENCE_NOT_VERIFIED", "PROVIDER_FAILURE_NOT_VERIFIED"]
+
+
+class SecurityScan(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True, hide_input_in_errors=True)
+
+    release_id: GitSha
+    git_sha: GitSha
+    scan_type: Literal["NPM_AUDIT", "PYTHON_AUDIT"]
+    scan_timestamp: AwareDatetime
+    scanner_version: Annotated[str, Field(pattern=r"^\d{1,3}\.\d{1,3}\.\d{1,3}$")]
+    result: Literal["PASS", "FAIL", "NOT_RUN"]
+    counts: DependencyCounts | None = None
+    artifact_reference: Literal["npm-audit.json", "python-audit.json"]
+    artifact_checksum: Digest
+    known_limitations: tuple[Literal["LOCKFILE_ONLY", "DEPLOYMENT_IMPACT_NOT_VERIFIED"], ...] = ()
+
+    @model_validator(mode="after")
+    def validate_scan(self):
+        expected = "npm-audit.json" if self.scan_type == "NPM_AUDIT" else "python-audit.json"
+        if self.artifact_reference != expected or (self.result == "NOT_RUN") != (self.counts is None):
+            raise ValueError("INVALID_SECURITY_SCAN")
+        if self.counts is not None and (self.result == "PASS") == bool(
+            self.counts.critical or self.counts.high
+        ):
+            raise ValueError("INCONSISTENT_SECURITY_SCAN_RESULT")
+        return self
+
+
+class SecurityEvidence(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True, hide_input_in_errors=True)
+
+    scans: Annotated[tuple[SecurityScan, ...], Field(max_length=2)] = ()
+    authentication: SecurityCheck = Field(default_factory=SecurityCheck)
+    tenant_isolation: SecurityCheck = Field(default_factory=SecurityCheck)
+    secret_exposure: SecurityCheck = Field(default_factory=SecurityCheck)
+    staging_access: SecurityCheck = Field(default_factory=SecurityCheck)
 
 
 class ReleaseEvidence(BaseModel):
@@ -43,9 +81,16 @@ class ReleaseEvidence(BaseModel):
         "RECURRENCE_NOT_VERIFIED", "PROVIDER_FAILURE_NOT_VERIFIED",
     )
     rollback_target: GitSha | None = None
+    security_evidence: SecurityEvidence | None = None
 
     @model_validator(mode="after")
     def require_verified_lineage(self):
+        if self.security_evidence:
+            scans = self.security_evidence.scans
+            if any(scan.git_sha != self.git_sha or scan.release_id != self.git_sha for scan in scans):
+                raise ValueError("SECURITY_EVIDENCE_REVISION_MISMATCH")
+            if len({scan.scan_type for scan in scans}) != len(scans):
+                raise ValueError("DUPLICATE_SECURITY_SCAN")
         if self.local_rehearsal_status == "PASS" and (
             self.readiness != "READY"
             or any(result != "PASS" for result in (self.golden_result, self.security_result, self.user_validation_result))
