@@ -35,6 +35,8 @@ def configured_identity_provider() -> LocalIdentityProvider:
     environment = os.getenv("SERVIQ_ENV", "development").lower()
     if environment in {"local", "dev"}:
         environment = "development"
+    if environment == "isolated_staging":
+        environment = "staging"
     if os.getenv("SERVIQ_IDENTITY_PROVIDER", "local") != "local":
         raise RuntimeError("OIDC 공급자는 아직 연결되지 않았습니다.")
     configured = os.getenv("SERVIQ_LOCAL_IDENTITIES")
