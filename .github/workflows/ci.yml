@@ -70,6 +70,13 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: lockfile 기반 설치
         run: npm ci
+      - name: 잠긴 프런트엔드 의존성 보안 감사
+        shell: bash
+        run: |
+          audit_status=0
+          npm audit --json --audit-level=high > "$RUNNER_TEMP/serviq-npm-audit.json" || audit_status=$?
+          node ../scripts/serviq_dependency_inventory.mjs "$RUNNER_TEMP/serviq-npm-audit.json" package-lock.json
+          exit "$audit_status"
       - name: 프론트엔드 린트
         run: npm run lint
       - name: 프론트엔드 테스트
@@ -278,8 +285,18 @@ jobs:
           if python -m scripts.serviq_staging_readiness; then exit 1; fi
           docker compose --project-name serviq-staging -f compose.staging.yaml start worker
           python -m scripts.serviq_staging_readiness
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+      - name: 스테이징 후보 의존성 감사
+        working-directory: frontend
+        run: |
+          audit_status=0
+          npm audit --json --audit-level=high > "$RUNNER_TEMP/serviq-staging-npm-audit.json" || audit_status=$?
+          node ../scripts/serviq_dependency_inventory.mjs "$RUNNER_TEMP/serviq-staging-npm-audit.json" package-lock.json > ../.staging-evidence/npm-audit.json
+          exit "$audit_status"
       - name: DB 및 Worker 기반 리허설과 Evidence 기록
-        run: uv run --extra dev python -m scripts.serviq_staging_evidence --code-sha "$STAGING_CODE_SHA" --output .staging-evidence/latest.json
+        run: uv run --extra dev python -m scripts.serviq_staging_evidence --code-sha "$STAGING_CODE_SHA" --output .staging-evidence/latest.json --npm-audit .staging-evidence/npm-audit.json --npm-version "$(npm --version)"
       - name: 실제 nginx Evidence 권한 및 결과 확인
         run: |
           url=http://127.0.0.1:28082/api/v1/release-evidence
@@ -290,7 +307,9 @@ jobs:
         if: always()
         with:
           name: staging-release-evidence
-          path: .staging-evidence/latest.json
+          path: |
+            .staging-evidence/latest.json
+            .staging-evidence/npm-audit.json
           if-no-files-found: ignore
       - name: 전용 Staging 테스트 볼륨 정리
         if: always()

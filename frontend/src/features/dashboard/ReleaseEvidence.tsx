@@ -2,7 +2,25 @@ import { StateMessage } from "../../components/ui";
 
 export type CheckResult = "PASS" | "FAIL" | "NOT_VERIFIED";
 
+export type SecurityCheck = "PASS" | "FAIL" | "NOT_RUN" | "NOT_APPLICABLE";
+
+export interface SecurityReadinessView {
+  dependency_status: SecurityCheck;
+  critical_count: number | null;
+  high_count: number | null;
+  moderate_count: number | null;
+  scan_timestamp: string | null;
+  authentication_status: SecurityCheck;
+  tenant_isolation_status: SecurityCheck;
+  secret_exposure_status: SecurityCheck;
+  staging_access_status: SecurityCheck;
+  release_blockers: string[];
+  verification_source: "RELEASE_EVIDENCE" | "PREVIEW";
+  production_readiness: "GO" | "NO_GO";
+}
+
 export interface ReleaseEvidenceView {
+  security_readiness?: SecurityReadinessView;
   environment: "LOCAL" | "TEST" | "STAGING" | "PRODUCTION";
   git_sha: string | null;
   release_state: string;
@@ -24,6 +42,20 @@ export type EvidenceState =
 export const releaseEvidencePreview: EvidenceState = {
   status: "partial",
   evidence: {
+    security_readiness: {
+      dependency_status: "NOT_RUN",
+      critical_count: null,
+      high_count: null,
+      moderate_count: null,
+      scan_timestamp: null,
+      authentication_status: "NOT_RUN",
+      tenant_isolation_status: "NOT_RUN",
+      secret_exposure_status: "NOT_RUN",
+      staging_access_status: "NOT_RUN",
+      release_blockers: [],
+      verification_source: "PREVIEW",
+      production_readiness: "NO_GO",
+    },
     environment: "LOCAL",
     git_sha: null,
     release_state: "DRAFT",
@@ -74,8 +106,33 @@ function EvidenceDetails({ evidence }: { evidence: ReleaseEvidenceView }) {
     <dl className="grid gap-3 sm:grid-cols-2">{fields.map(([label, value]) =>
       <div key={label}><dt>{label}</dt><dd className="break-all">{value ?? "미확인"}</dd></div>,
     )}</dl>
+    <SecurityReadiness evidence={evidence.security_readiness} />
     {evidence.known_limitations.length > 0 && <ul>
       {evidence.known_limitations.map((limit) => <li key={limit}>{limit}</li>)}
     </ul>}
   </>;
+}
+function SecurityReadiness({ evidence }: { evidence?: SecurityReadinessView }) {
+  const fields = [
+    ["의존성 감사", evidence?.dependency_status ?? "NOT_RUN"],
+    ["Critical", evidence?.critical_count],
+    ["High", evidence?.high_count],
+    ["Moderate", evidence?.moderate_count],
+    ["감사 시각", evidence?.scan_timestamp],
+    ["인증", evidence?.authentication_status ?? "NOT_RUN"],
+    ["테넌트 격리", evidence?.tenant_isolation_status ?? "NOT_RUN"],
+    ["민감정보 노출", evidence?.secret_exposure_status ?? "NOT_RUN"],
+    ["스테이징 접근", evidence?.staging_access_status ?? "NOT_RUN"],
+    ["운영 배포 판정", evidence?.verification_source === "RELEASE_EVIDENCE" ? evidence.production_readiness : undefined],
+  ];
+  return <section aria-label="보안 준비 상태">
+    <h3>보안 준비 상태</h3>
+    <p>{evidence?.verification_source === "PREVIEW" ? "예시 증거" : evidence ? "서버 검증 증거" : "상세 검증 증거 없음"}</p>
+    <dl className="grid gap-3 sm:grid-cols-2">{fields.map(([label, value]) =>
+      <div key={label}><dt>{label}</dt><dd>{value ?? "미확인"}</dd></div>
+    )}</dl>
+    {Boolean(evidence?.release_blockers.length) && <ul aria-label="릴리스 차단 사유">
+      {evidence?.release_blockers.map((blocker) => <li key={blocker}>{blocker}</li>)}
+    </ul>}
+  </section>;
 }

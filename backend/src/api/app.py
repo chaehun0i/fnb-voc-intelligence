@@ -90,7 +90,12 @@ def create_app(
     identity_provider: IdentityProvider | None = None,
 ) -> FastAPI:
     environment = validate_deployment(os.environ, seed_demo=seed_demo)
-    app = FastAPI(title="ServIQ API", version="0.4.1")
+    development_docs = environment in {"local", "test"}
+    app = FastAPI(
+        title="ServIQ API",
+        version="0.4.1",
+        openapi_url="/openapi.json" if development_docs else None,
+    )
     app.state.deployment_environment = environment
     app.include_router(release_evidence_router)
     app.include_router(llm_calls_router)

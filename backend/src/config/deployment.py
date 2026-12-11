@@ -6,11 +6,13 @@ from urllib.parse import urlsplit
 
 def validate_deployment(env: Mapping[str, str], *, seed_demo: bool = False) -> str:
     raw = env.get("SERVIQ_ENV", "development").lower()
-    environment = {"development": "local", "dev": "local"}.get(raw, raw)
-    if environment not in {"local", "test", "staging", "production"}:
+    environment = {"development": "local", "dev": "local", "isolated_staging": "staging"}.get(raw, raw)
+    if environment not in {"local", "test", "staging", "remote_staging", "production"}:
         raise RuntimeError("INVALID_DEPLOYMENT_ENVIRONMENT")
     if environment in {"local", "test"}:
         return environment
+    if environment == "remote_staging":
+        raise RuntimeError("REMOTE_STAGING_IDENTITY_PROVIDER_UNAVAILABLE")
     if environment == "production":
         raise RuntimeError("PRODUCTION_IDENTITY_PROVIDER_UNAVAILABLE")
     if seed_demo or any(
