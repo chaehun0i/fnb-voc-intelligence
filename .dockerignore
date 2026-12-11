@@ -5,6 +5,8 @@
 .pytest_*
 __pycache__
 *.py[cod]
+.env
+.env.*
 **/.env
 **/.env.*
 !.env.example
