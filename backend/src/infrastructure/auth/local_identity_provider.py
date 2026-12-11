@@ -50,7 +50,7 @@ def configured_identity_provider() -> LocalIdentityProvider:
         except (TypeError, ValueError, AttributeError):
             raise RuntimeError("INVALID_LOCAL_IDENTITY_CONFIGURATION") from None
         if not identities or len(identities) != len(values):
-            raise ValueError("로컬 인증 설정에 유효한 계정이 필요합니다.")
+            raise RuntimeError("INVALID_LOCAL_IDENTITY_CONFIGURATION")
         return LocalIdentityProvider(identities, environment=environment)
     # 기존 로컬 실행·회귀 테스트를 위한 서버 고정 계정입니다.
     default = Principal("local-operator", "legacy-local", frozenset({Role.HQ_ADMIN}), authentication_source="local-compatibility")
