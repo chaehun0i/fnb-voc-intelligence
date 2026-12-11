@@ -68,6 +68,10 @@ def test_evidence_api_checks_tenant_store_and_role(monkeypatch, tmp_path):
     assert response.status_code == 200
     assert response.headers["cache-control"] == "no-store"
     assert response.json()["remote_deployment_status"] == "NOT_DEPLOYED"
+    security = response.json()["security_readiness"]
+    assert security["dependency_status"] == "NOT_RUN"
+    assert security["production_readiness"] == "NO_GO"
+    assert "REMOTE_STAGING_NOT_VERIFIED" in security["release_blockers"]
     path.write_text("invalid content", encoding="utf-8")
     response = client.get(url, headers=headers)
     assert response.status_code == 503
