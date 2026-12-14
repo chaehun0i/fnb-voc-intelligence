@@ -1,5 +1,7 @@
 # Day 21 Jev Decision Layer와 Shadow 실행
 
+> Day 21의 Shadow 판단 계약과 검증 기록입니다. 후속 조사 등록과 승인 흐름은 [현재 상태](serviq_current_status.md)에서 확인합니다.
+
 ## 목적
 
 Day 20의 Versioned Control Plane 다음으로 실제 Incident와 해석된 설정을 받아 외부 AI 없이 판단하는 Jev를 추가합니다. Jev는 AI 모델이 아니라 실행 전에 위험과 조사 범위를 제한하는 결정적인 가드레일입니다. Frontend-first → Contract-first → pure decision → Config/Incident → PostgreSQL audit → Job Shadow → 조회 API/UI의 작은 Vertical Slice입니다.

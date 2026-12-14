@@ -1,5 +1,7 @@
 # Day 16 ServIQ 운영 Vertical Slice
 
+> 아래 구현 범위와 검증 수치는 Day 16 당시 기록입니다. Day 33 이후 실행 경계는 [현재 상태](serviq_current_status.md)를 참고하세요.
+
 ## 목적
 
 Day 15 이후 화면 내부 정보와 서버·DB·실행·검증 경계를 실제로 연결합니다. 기존 Data Intelligence와 Streamlit은 보존하며 React는 별도 운영 콘솔로 유지합니다. Frontend-first → Contract-first → Domain/API의 다음 단계로 사람이 운영할 수 있는 결정적 업무 흐름과 영속 이벤트 처리를 마련합니다.

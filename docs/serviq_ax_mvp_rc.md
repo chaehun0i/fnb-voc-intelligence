@@ -1,5 +1,7 @@
 # Day 30 — AX/AI MVP Release Candidate와 Golden Evaluation
 
+> Day 30의 RC 결과를 기록합니다. 이후 추가된 로컬 리허설과 보안 게이트는 [현재 배포·검증 상태](serviq_current_status.md#배포와-검증-상태)를 참고하세요.
+
 ## 목적과 기준
 
 Day 30은 새로운 Agent가 아니라 기존 Closed Loop를 사용자의 과업으로 묶는 **AX/AI MVP Release Candidate**입니다. Production Ready가 아닙니다.

@@ -1,5 +1,7 @@
 # Day 19 실제 Dashboard Projection
 
+> 아래 제한은 Day 19 당시 범위입니다. 현재 Dashboard의 실제 API, 사용자 지표와 Release Evidence는 [프론트엔드 README](../frontend/README.md)를 참고하세요.
+
 ## 목적
 
 Day 18의 실제 Incident·Approval·Job 원본으로 운영 Dashboard를 연결합니다.

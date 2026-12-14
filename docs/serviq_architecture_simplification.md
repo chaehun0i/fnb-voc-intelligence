@@ -1,5 +1,7 @@
 # ServIQ Architecture Simplification
 
+> 표와 측정값은 구조 통합 당시의 비교 기록입니다. 현재 배치와 이후 추가된 책임은 [프로젝트 구조](serviq_structure.md)를 참고하세요.
+
 ## 목적·기준
 
 기준 main은 `9eacffb`(PR #51 병합)입니다. Issue #52, branch `refactor/architecture-simplification`에서 **구조만** 정리했습니다. 새 Day나 Multi-Agent 기능은 구현하지 않습니다.

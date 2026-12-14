@@ -1,5 +1,7 @@
 # Day 24 Evidence Sufficiency와 RCA Workflow
 
+> Day 24의 Evidence/RCA 설계 및 검증 기록입니다. 이후 승인과 후속 실행 경계는 [CAPA/Approval](serviq_capa_approval.md)과 [Verification](serviq_verification.md)을 참고하세요.
+
 ## 목적과 기준
 
 Day 23의 단일 History 조사에 `Evidence 정규화 → 충분성 → 근거 기반 RCA 후보 → 영속 Trace`를 연결합니다. 근거가 없거나 상충하면 억지로 원인을 생성하지 않습니다. Agent 결과는 제안이며 Incident Domain command가 아닙니다.

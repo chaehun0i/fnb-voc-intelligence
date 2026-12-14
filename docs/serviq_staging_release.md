@@ -2,11 +2,13 @@
 
 Day 31의 합성 사용자 검증과 Golden 회귀를 격리된 Compose 리허설에 연결합니다. 기준 main은 `1ccb790f1b8b79863fbd42e727287dee65aca866`이며 Drive v0.6의 운영배포, Production Readiness, 인증, Runtime Reproducibility 계약을 참조합니다. fallback 없음.
 
+Day 33의 보안 게이트와 의존성 증거가 이 절차에 추가됐습니다. 개별 검사의 결과와 승격 차단 기준은 [보안 게이트](serviq_security_release_gate.md)를 참고하세요.
+
 ## 실행 환경과 접근
 
 `compose.staging.yaml`은 `serviq-staging` 프로젝트와 전용 PostgreSQL 볼륨을 사용합니다. DB, API, Worker는 호스트 포트를 게시하지 않습니다. frontend는 기본 `127.0.0.1:28082`에서 접근합니다. 개발자의 기존 Compose 프로젝트와 데이터 볼륨은 분리됩니다.
 
-LOCAL과 TEST 동작을 유지합니다. STAGING은 전용 PostgreSQL DB, 명시적 bearer 계정, 동일 origin frontend, 외부 쓰기 및 자동 Demo seed 비활성화를 요구합니다. PRODUCTION 시작은 현재 운영 Identity Provider가 연결되기 전까지 거부됩니다. STAGING용 토큰은 브라우저 메모리에만 보관합니다.
+LOCAL과 TEST 동작을 유지합니다. STAGING은 `serviq_staging_validation` DB, 명시적 bearer 계정, 동일 출처 frontend, fake 임베딩·생성과 외부 쓰기·자동 Demo seed 비활성화를 요구합니다. `SERVIQ_ENV=remote_staging`과 `production`은 각각 Identity Provider 미연결 오류로 시작을 거부합니다. STAGING용 토큰은 브라우저 메모리에만 보관합니다.
 
 ## 로컬 리허설
 
@@ -35,6 +37,8 @@ Manifest는 Git SHA, 이미지 reference와 실행 중인 로컬 image ID, migra
 
 Evidence 파일은 API에 읽기 전용으로 연결합니다. 고정 scope의 관리자만 최신 레코드를 조회할 수 있습니다. API는 원본 로그나 artifact의 다운로드를 제공하지 않습니다. UI는 로컬 리허설, 원격 배포 상태와 검증 결과를 표시하고 실패 시 서버 오류를 보여줍니다.
 
+위 명령은 로컬 리허설 증거를 수집합니다. CI는 npm 감사 인벤토리를 같은 Git SHA에 연결해 게시합니다. 필수 npm/Python 감사 증거가 함께 제출되지 않으면 의존성 검사는 `NOT_RUN`으로 남을 수 있습니다. 리허설과 보안 게이트의 결과는 관리자 화면에서 각각 확인합니다.
+
 로컬 Evidence가 통과해도 릴리스 상태는 DRAFT입니다. 상위 상태의 운영 전제는 Drive Release Gate 문서를 따릅니다.
 
 ## 검증 범위와 운영 상태
@@ -45,7 +49,7 @@ Evidence 파일은 API에 읽기 전용으로 연결합니다. 고정 scope의 �
 - 재발 Golden과 실제 외부 Provider 일시 장애는 별도 검증 항목입니다. 기존 대체 Provider 계약과 Queue 재시도 검증의 범위를 넘는 결과는 추정하지 않습니다.
 - 로컬 빌드 과정의 의존성 감사 결과는 PR에 기록합니다. Stage 증거 API의 권한 검사와 의존성 감사를 별개의 검사로 취급합니다.
 
-로컬 전체 Python 실행은 842개를 통과했습니다. 이후 설정 거부 테스트를 추가했으며 최종 전체 결과는 PR의 검증 섹션에서 확인합니다. 백엔드 잠금 기반 설치 및 앱 import, 프론트엔드 빌드, Compose 구성 검사를 수행했습니다. 로컬 npm 감사에서 12건(critical 1, high 2, moderate 9)이 보고됐습니다. 부수적인 패키지 업그레이드는 이 변경에 포함하지 않았습니다.
+Day 32 최종 CI는 Python 843개, 프론트엔드 211개 및 PostgreSQL·Compose·Staging 검증을 통과했습니다. 당시 npm 감사에서 보고된 12건은 Day 33에서 다시 점검했습니다. 이후 결과는 [보안 게이트 검증 기록](serviq_security_release_gate.md#검증)을 참고하세요. [Day 32 CI](https://github.com/chaehun0i/fnb-voc-intelligence/actions/runs/46672979769)
 
 ## 다음 검증
 

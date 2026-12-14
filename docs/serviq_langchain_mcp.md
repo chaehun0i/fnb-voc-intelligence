@@ -1,5 +1,7 @@
 # Day 29 — LangChain Node Runtime + MCP + Tool AX
 
+> Day 29의 좁은 composition/read Tool 구현 기록입니다. 후속 사용자 흐름과 RC 증거는 [Day 30 문서](serviq_ax_mvp_rc.md)를 참고하세요.
+
 ## 목적과 기준
 
 Day 28의 Loop/Harness·Manifest·사람 제어와 온보딩을 유지하면서, Node 안의 composition과 좁은 read-only Business Tool을 연결합니다. Agent가 자유롭게 Tool을 계획하거나 외부 시스템을 변경하는 기능이 아닙니다.

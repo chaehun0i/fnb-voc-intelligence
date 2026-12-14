@@ -1,5 +1,7 @@
 # Day 16 ServIQ 실행과 CI/CD
 
+개발 스택을 위한 실행 가이드입니다. Day 32~33에 추가한 별도 스테이징 실행과 Release Evidence는 [격리 스테이징 가이드](serviq_staging_release.md)를 참고하세요. 검증 결과는 실행한 Git 리비전에 대응합니다.
+
 ## 목적
 
 새 운영 프론트엔드, Incident API, PostgreSQL 저장소, Outbox Worker를 한 환경에서 실행하고 변경 사항을 반복 검증합니다. 기존 Day 12 Docker Compose와 Streamlit 실행 방식은 그대로 유지합니다.
@@ -20,13 +22,13 @@ Day 19에는 [Dashboard Projection](serviq_dashboard.md)의 실제 PostgreSQL �
 
 | 서비스 | 역할 | 접근 방식 |
 | --- | --- | --- |
-| `db` | 기존 PostgreSQL/pgvector와 ServIQ 테이블 저장 | Docker 내부 네트워크 |
+| `db` | 기존 PostgreSQL/pgvector와 ServIQ 테이블 저장 | 내부 `db:5432`, 호스트 loopback `127.0.0.1:${POSTGRES_PORT:-5432}` |
 | `serviq-init` | Incident 및 Outbox 스키마의 반복 가능한 초기화 | 작업 완료 후 종료 |
 | `api` | `main:app`의 FastAPI 서버 | `127.0.0.1:8000` |
 | `frontend` | Vite 빌드 산출물을 제공하는 nginx | `127.0.0.1:8080` |
 | `worker` | Outbox 전달과 독립 PostgreSQL Job 실행 | 공개 포트 없음 |
 
-`api`와 `worker`는 DB healthcheck와 `serviq-init`의 정상 완료 이후 시작합니다. `frontend`는 API healthcheck가 통과한 후 시작합니다. Python 서비스는 기존 루트 `Dockerfile`을 사용하고, API는 `/app/backend`에서 `fastapi run`으로 실행합니다. 이미지의 `PYTHONPATH=/app/backend` 설정으로 기존 `/app` 작업 경로의 CLI도 같은 소스와 데이터 기준 경로를 사용합니다. 정적 화면은 `frontend/Dockerfile`의 Node.js 24 빌드와 비특권 nginx 실행 단계로 분리합니다.
+`api`와 `worker`는 DB healthcheck와 `serviq-init`의 정상 완료 이후 시작합니다. `frontend`는 API healthcheck가 통과한 후 시작합니다. Python 서비스는 루트 `Dockerfile`과 `backend/uv.lock`을 사용합니다. API는 `/app/backend`에서 실행하고 CLI 스크립트는 `/app`에서 실행합니다. 정적 화면은 `frontend/Dockerfile`의 Node.js 24 빌드와 비특권 nginx 실행 단계로 분리합니다.
 
 로컬 실행 경계는 `backend/`, `db/`, `frontend/`입니다. `backend/`는 FastAPI 실행 진입점, 전용 uv lockfile, `backend/src/` 구현과 `backend/tests/` 테스트를 관리합니다. `db/migrations/001_serviq.sql`은 Incident/Outbox 스키마를 보관하고 Python 패키지 리소스로 읽습니다. 기존 Domain/Application/RAG/ingestion/Streamlit 코드는 백엔드 아래로 이동하며 `src.*` import와 기존 동작을 유지합니다. 자세한 구조는 [실행 디렉터리 문서](serviq_structure.md)에서 확인합니다.
 
@@ -78,7 +80,7 @@ Compose의 기본 프로젝트 이름과 예시 `COMPOSE_PROJECT_NAME`은 `servi
 
 ```bash
 docker compose --profile serviq config --quiet
-docker compose --profile serviq up --build -d api frontend worker
+docker compose --project-name serviq --profile serviq up --build -d --wait api frontend worker
 docker compose --profile serviq ps -a
 docker compose --profile serviq logs api worker frontend
 ```
@@ -100,7 +102,7 @@ API는 `backend/`에서 다음 명령으로 실행합니다. `fastapi run`은 �
 
 ```bash
 cd backend
-uv run fastapi run
+uv run fastapi run --host 127.0.0.1
 ```
 
 화면 개발 서버는 별도 터미널의 `frontend/`에서 실행합니다. 기존 Mock 모드 또는 `.env.local`의 `VITE_API_MODE=http`, `VITE_API_BASE_URL=http://localhost:8000/api/v1` 설정을 사용합니다.

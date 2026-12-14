@@ -1,5 +1,7 @@
 # Day 14 Incident Domain API
 
+> Day 14 첫 API 범위를 기록합니다. 이후 서버 Tenant/RBAC, Approval, Audit, 영속 멱등성은 [Day 17 접근·검토 계약](serviq_access_review.md)에 연결됐습니다.
+
 ## 목적
 
 Day 13 Mock Incident 화면 뒤에 deterministic Domain/Application/FastAPI Vertical Slice를 추가합니다. 프론트엔드에서 정한 계약을 유지하면서, 인시던트 조회와 사람의 수동 운영 명령을 실제 HTTP로 연결합니다.
