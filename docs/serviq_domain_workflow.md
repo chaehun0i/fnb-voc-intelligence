@@ -1,5 +1,7 @@
 # Day 16 ServIQ 인시던트 수동 업무 흐름
 
+> Day 16 수동 명령 흐름의 기준 기록입니다. 영속 승인과 요청 멱등성은 [Day 17 접근 계약](serviq_access_review.md), 자동 조사 후 검증은 [Closed Loop](serviq_verification.md)를 참고하세요.
+
 ## 목적
 
 운영자가 증거를 바탕으로 문제를 조사하고, 조치를 승인한 뒤 결과를 확인하는 닫힌 업무 흐름을 제공합니다. LLM이 없어도 결과가 결정적으로 나오며, 앞으로 자동화가 추가되어도 동일한 Domain Rule을 거칩니다.

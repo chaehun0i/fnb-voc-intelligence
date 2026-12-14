@@ -1,5 +1,7 @@
 # Day 13 ServIQ Frontend
 
+> Day 13의 화면 설계 기록입니다. 실제 HTTP 화면과 스테이징 인증은 [현재 프론트엔드 README](../frontend/README.md)를 참고하세요.
+
 ## 목적
 
 Day 13은 ServIQ v0.4.1 전환의 첫 단계입니다. 실제 백엔드 Agent를 구현하기 전에 운영 제품의 화면 흐름과 API 계약을 먼저 확정합니다.
@@ -19,7 +21,7 @@ Incident 화면은 목록, 필터, 상세, 상태 타임라인, Evidence, RCA, C
 프론트엔드 의존성을 설치한 뒤 `frontend` 디렉터리에서 실행합니다.
 
 ```bash
-npm install
+npm ci
 npm run lint
 npm run test
 npm run build

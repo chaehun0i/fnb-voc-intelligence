@@ -1,6 +1,10 @@
 # fnb-voc-intelligence
 
-식음료 고객의 VOC 데이터를 수집·정리·분석하여 상품 개선 인사이트를 만드는 프로젝트입니다.
+식음료 VOC를 분석하는 데이터 파이프라인과, 근거 수집부터 조사·검토·검증까지 연결하는 ServIQ 운영 콘솔입니다.
+
+## 현재 상태
+
+최신 병합 작업은 **Day 33 보안 게이트와 스테이징 준비**입니다. 로컬 격리 리허설과 합성 과업 검증 경로가 있으며, 원격 스테이징은 **NOT DEPLOYED**, 실제 사용자 검증은 **NOT YET PERFORMED**, 운영 준비 판정은 **NO-GO**입니다. 현재 상태와 문서별 읽는 순서는 [ServIQ 문서 안내](docs/serviq_current_status.md)를 참고하세요.
 
 ## 현재 아키텍처
 
@@ -23,18 +27,17 @@
 
 ### 처음 ServIQ를 체험한다면
 
-기존 `.env`와 DB/volume을 보존하고 `docker compose --profile serviq up --build -d --wait api frontend worker`로 실행한 뒤 `http://localhost:8080`에 접속하세요. 현재 로컬 호환 인증은 별도 로그인 화면이나 production OIDC가 아닙니다.
+새 체크아웃에서는 `.env.example`을 `.env`로 복사하고 로컬 PostgreSQL 설정을 준비하세요. 기존 설치에서는 `.env`와 DB 볼륨을 보존합니다. `docker compose --project-name serviq --profile serviq up --build -d --wait api frontend worker`로 시작한 뒤 기본 주소 `http://127.0.0.1:8080`에 접속합니다. 포트 변경과 개발용 인증은 [실행 가이드](docs/serviq_delivery.md)를, 격리 스테이징은 [리허설 가이드](docs/serviq_staging_release.md)를 참고하세요.
 
 **데이터 시작하기 → 매장 등록 → 샘플 데이터 또는 Excel/CSV → 컬럼 확인 → 검증/미리보기 → 확인 Import → 시작 체크리스트 → 첫 조사** 순서로 진행합니다. 처음에는 개인정보 없는 샘플과 검색어 `품질`을 권장합니다. 공식 Excel 템플릿은 화면에서 다운로드합니다. 기존 운영 설정을 자동으로 덮어쓰지 않으며, 설정이 없는 조직의 관리자만 동의 후 안전한 초기 조사 설정을 적용할 수 있습니다. 실제 조사는 Worker/PostgreSQL이 필요합니다.
 
 지원 형식·매핑·날짜·파일 제한·샘플 의미와 실제 첫 분석 방법은 [처음 사용하는 ServIQ](docs/serviq_onboarding_import.md)를 참고하세요. 거래/재고는 관측 자료이며 POS/ERP 연결이나 외부 시스템 변경이 아닙니다.
 
-Python 3.12 환경에서 의존성을 설치한 뒤 검증 명령을 실행합니다.
+Python 3.12와 uv를 준비한 뒤 저장소 루트에서 아래 명령을 실행합니다. 운영 콘솔의 설치·검증 명령은 [프론트엔드 README](frontend/README.md)를 참고하세요.
 
 ```bash
-python -m pip install -e ".[dev]"
-ruff check .
-pytest
+uv run --extra dev ruff check .
+uv run --extra dev pytest
 ```
 
 ## 검증 CLI
@@ -58,7 +61,9 @@ python -m src.data.validate_data --products backend/tests/fixtures/sample_produc
 - `db`: DB SQL 초기화 자료
 - `docs`: 프로젝트 문서
 
-## 로드맵
+## 개발 기록
+
+각 Day 문서의 구현 범위와 검증 수치는 작성 당시 기록입니다. 최신 범위는 [현재 상태](docs/serviq_current_status.md)를 기준으로 읽습니다.
 
 1. 데이터 기반 구축 (Day 1)
 2. VOC 탐색 분석 및 지표 정의
@@ -116,20 +121,20 @@ Day 26 승인 재검증·내부 실행 기록·Evidence 기반 Verification과 P
 
 Day 27 capability-aware Registry·최소 Context Pack·History/Transaction/Inventory read-only fan-out/fan-in·부분 실패 격리·checkpoint 복구와 실제 업무 AX는 [Multi-Agent 문서](docs/serviq_multi_agent.md)를 참고하세요. 거래/재고는 합성 운영 관측 자료이며 실제 POS/ERP 연결이나 외부 write가 아닙니다. 기존 Sufficiency/RCA/승인/내부 실행/Verification 흐름을 재사용하고 Jev Shadow는 자동 실행하지 않습니다.
 
-Day 28 제한 반복·종료·현재 정책 Harness·불변 Manifest·안전 Replay·Pause/Resume/Stop/수동 인계는 [Loop/Harness 문서](docs/serviq_loop_harness.md)를, 첫 실행·Excel Template·컬럼 매핑·확인 Import·Demo·첫 조사 체크리스트는 [온보딩 문서](docs/serviq_onboarding_import.md)를 참고하세요. MCP/LangChain 신규 Runtime과 실제 외부 write는 미구현입니다.
+Day 28 제한 반복·종료·현재 정책 Harness·불변 Manifest·안전 Replay·Pause/Resume/Stop/수동 인계는 [Loop/Harness 문서](docs/serviq_loop_harness.md)를, 첫 실행·Excel Template·컬럼 매핑·확인 Import·Demo·첫 조사 체크리스트는 [온보딩 문서](docs/serviq_onboarding_import.md)를 참고하세요.
 
 Day 29 versioned Tool/Prompt Registry·LLM Gateway 기반 LangChain Node composition·공식 MCP in-memory read adapter·Harness·거래/재고 Tool branch와 안전한 Tool AX는 [LangChain/MCP 문서](docs/serviq_langchain_mcp.md)를 참고하세요. Day 28 당시 미구현이던 두 Runtime의 좁은 Vertical Slice이며, public MCP endpoint·실제 POS/ERP write·모든 Node migration·Day 30 RC를 의미하지 않습니다.
 
-Day 30 현재 MVP 단계는 **AX/AI MVP Release Candidate**입니다. Incident의 AI Brief·업무 진행·근거 범위·사람 행동·다음 행동·기존 Agent 제어, per-run RC Manifest/Golden 비교와 최소 Feedback/지표는 [AX/AI MVP RC 문서](docs/serviq_ax_mvp_rc.md)를 참고하세요. Production Ready가 아닙니다.
+Day 30의 AI Brief·근거 범위·사람 행동·다음 행동·Agent 제어, 실행별 RC Manifest·Golden 비교·Feedback 지표는 [AX/AI MVP RC 문서](docs/serviq_ax_mvp_rc.md)를 참고하세요.
 
 Day 31은 **실제 사용자 검증을 수행하고 AX friction을 측정할 수 있는 기반**입니다. 동의 기반 과업 Session·서버 상태와 결합한 Journey·선택형 RAW Feedback·표본 수/측정 가능성을 표시하는 지표는 [User Validation 가이드](docs/serviq_user_validation.md)를 참고하세요. Synthetic 검증과 실제 사용자 관찰을 별도로 집계하며, 실제 사용자 검증은 **NOT YET PERFORMED**입니다.
 
 Day 32의 격리 Compose 구성, 합성 리허설과 관리자 Release Evidence는 [Staging 리허설 가이드](docs/serviq_staging_release.md)를 참고하세요.
+
+Day 33의 필수 보안 검사, 의존성 증거와 운영 차단 기준은 [보안 게이트와 스테이징 준비](docs/serviq_security_release_gate.md)를 참고하세요.
 
 ### 처음 체험하는 순서
 
 실제 API 모드에서 로그인 → 매장 확인 → [샘플 또는 Excel/CSV 입력](docs/serviq_onboarding_import.md) → 시작 체크리스트의 Incident 열기 → 조사 시작 → AI Brief/근거/다음 행동 확인 → 기존 Review에서 승인/반려 → 내부 실행 기록/Verification 결과 확인 순서입니다. 승인 ≠ 실행이며 실행은 INTERNAL_RECORD_ONLY, 검증은 SIMULATED입니다. 서버 오류를 Mock으로 대체하지 않습니다. 후속은 사용자 과업 관찰과 AX friction 개선·Productionization입니다.
 
 사용자 과업 관찰은 HTTP 모드의 **사용자 과업 검증 참여**에서 매장·과업을 선택하고 동의한 뒤 시작합니다. 기존 화면에서 스스로 판단하고 의견을 남긴 뒤 **과업 완료 확인**을 요청하세요. 서버가 실제 결정/검증 결과를 확인하며 페이지 조회만으로 완료하지 않습니다. 관리자는 Dashboard의 **사용자 검증 지표 조회**에서 매장과 사용자 관찰/Synthetic 자료를 구분해 볼 수 있습니다. 이름·원문 입력을 수집하지 않으며 자동화 smoke는 사용자 참여로 집계하지 않습니다.
-
-- [Day 33 보안 게이트와 스테이징 준비](docs/serviq_security_release_gate.md)

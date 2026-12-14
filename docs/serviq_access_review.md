@@ -1,5 +1,7 @@
 # Day 17 Tenant RBAC와 Review 실행 계약
 
+> Day 17의 권한·승인 이력입니다. 이후 연결된 Queue, AX와 운영 인증 제한은 [현재 상태](serviq_current_status.md)를 참고하세요.
+
 ## 목적
 
 Day 16의 실제 Incident Runtime 위에 요청자 → 조직·역할 검증 → 멱등성 → 승인 기록 → 감사 기록 → Review API/UI를 연결합니다. 기존 Data Intelligence, RAG, ingestion, PostgreSQL/pgvector, Streamlit, Incident 상태머신과 Outbox/Worker는 유지합니다.

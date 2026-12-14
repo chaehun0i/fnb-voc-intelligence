@@ -1,5 +1,7 @@
 # Day 25 — CAPA Proposal과 Human Approval Interrupt/Resume
 
+> Day 25의 승인 대기·재개 기록입니다. 후속 Closed Loop의 내부 실행과 검증 경계는 [Day 26 Verification](serviq_verification.md)을 참고하세요.
+
 ## 목적과 기준
 
 Day 24의 근거 기반 RCA에서 검증 기준을 포함한 CAPA 제안을 만들고, 기존 Incident Application Command와 실제 Approval을 거쳐 사람의 결정까지 durable workflow로 연결합니다. 승인과 실행은 다릅니다. 이번 Day에는 외부 Action을 실행하지 않습니다.

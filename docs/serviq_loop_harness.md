@@ -1,5 +1,7 @@
 # Day 28 — Loop와 Harness 안전 실행
 
+> 아래 미구현 목록은 Day 28 당시 범위입니다. 후속 composition 및 읽기 도구는 [Day 29 문서](serviq_langchain_mcp.md)를 참고하세요.
+
 ## 목적 / 기준
 
 기준 main `f19c46ce3ee35270be037443fdb2f3a6aac17308`(Day 27, PR #55). Issue #56과 `codex/day-28-loop-harness` 하나에서 작업합니다. 최신 Drive `ServIQ_v0.6_AX_AI_Runtime_MVP_통합설계`의 실제 00/09/20/21/25/28/38/39를 확인했습니다. 더 높은 semantic version과 fallback은 없으며 Drive 원문은 수정하지 않았습니다. 오래된 상태표보다 실제 main을 구현 기준으로 사용합니다.

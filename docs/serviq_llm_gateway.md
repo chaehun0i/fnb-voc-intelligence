@@ -1,5 +1,7 @@
 # Day 22 LLM Gateway
 
+현재 기본 개발·회귀 구성은 외부 호출을 비활성화합니다. 격리 스테이징은 fake 임베딩·생성을 요구하며 외부 Gateway 어댑터를 등록하지 않습니다. 아래 Gemini 예시는 개발 환경에서 명시적으로 선택하는 연결 예시입니다. [실행 환경별 경계](serviq_current_status.md#실행-목적별-시작점)
+
 ## 목적
 
 Day 21 Jev Shadow 뒤에 정책·구조화 응답·사용량·오류 계약을 가진 Provider 중립 LLM 실행 경계를 추가합니다. Agent나 업무 코드가 Gemini/Ollama SDK에 직접 의존하지 않도록 하는 작은 Vertical Slice입니다. 기존 RAG, Streamlit, Incident/Review/Queue/Dashboard/Settings와 Jev Shadow는 보존합니다.

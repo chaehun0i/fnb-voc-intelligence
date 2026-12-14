@@ -17,9 +17,9 @@ Day 12 구성은 유지하며, 이후 추가한 ServIQ API와 프론트엔드는
 | `cli` | ingestion, 인덱싱, 검색, RAG, 평가 명령 | `cli` 프로필 |
 | `serviq-init`, `api`, `frontend`, `worker` | ServIQ 스키마, API, 운영 화면, Outbox 처리 | `serviq` 프로필 |
 
-PostgreSQL은 Docker 내부의 `db:5432`로 접근합니다. 현재 Compose는 DB 포트를 호스트에
-공개하지 않습니다. Streamlit은 `${DASHBOARD_PORT:-8501}`을 사용하며, ServIQ API와 화면은
-기본적으로 호스트의 `127.0.0.1:8000`, `127.0.0.1:8080`에서 접근합니다.
+개발용 `compose.yaml`에서 PostgreSQL은 Docker 내부의 `db:5432` 또는 호스트의 `127.0.0.1:${POSTGRES_PORT:-5432}`로 접근합니다. Streamlit은 `${DASHBOARD_PORT:-8501}`을 사용하며, ServIQ API와 화면의 기본 주소는 각각 `127.0.0.1:8000`, `127.0.0.1:8080`입니다. 포트가 충돌하면 `SERVIQ_API_PORT`, `SERVIQ_FRONTEND_PORT`를 설정합니다.
+
+격리 스테이징의 DB와 API는 호스트 포트를 게시하지 않습니다. 실행과 정리에는 명시적 프로젝트 이름을 사용하세요. [스테이징 리허설 가이드](serviq_staging_release.md)
 
 `postgres_data` 볼륨은 `stop` 후에도 유지됩니다. `init-db` 서비스는 기존 pgvector 확장과
 스키마를 반복 실행해도 유지되도록 생성합니다. ServIQ 스키마는 별도 `serviq-init`에서

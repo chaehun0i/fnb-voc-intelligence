@@ -31,7 +31,7 @@ Security Gate는 필수 검사의 미실행, 비적용, 실패를 차단한다. 
 
 - 전체 Python 847건 통과. 보안 Gate·Evidence·Staging 집중 검증은 신규 산출물 체크섬 검증을 포함해 24건 통과했다.
 - Ruff 통과. npm 클린 설치는 npm 11.21.3에서 재검증했고, 로컬 Node 24.12.0은 기존 jsdom 도구 체인의 권장 패치 버전보다 낮아 엔진 경고가 있었다.
-- 신규 관리자 계약 집중 테스트 7건 통과. 최종 CI와 격리 Compose 결과는 해당 리비전의 PR에서 확인한다.
+- 신규 관리자 계약 집중 테스트 7건 통과. 병합 직전 리비전 `8390cc3`에서 Python, 프론트엔드, PostgreSQL smoke, Image/Compose, 격리 Staging과 Release Evidence의 5개 작업이 모두 통과했다. [최종 CI](https://github.com/chaehun0i/fnb-voc-intelligence/actions/runs/48717449245)
 - 실제 사용자나 원격 환경을 사용하는 검증은 수행하지 않았다.
 
 ## 운영 판정

@@ -6,7 +6,7 @@ Loop/Harness와 같은 Issue #56 / Day 28 PR에서 첫 접속 → 매장 → 데
 
 ## 처음 사용하는 방법
 
-1. `.env`의 기존 DB/비밀값을 보존하고 고정 Compose 프로젝트 `serviq`에서 `docker compose --profile serviq up --build -d --wait api frontend worker`를 실행합니다. DB/volume을 삭제하지 마세요.
+1. `.env`의 기존 DB/비밀값을 보존하고 `docker compose --project-name serviq --profile serviq up --build -d --wait api frontend worker`로 개발 스택을 시작합니다. 격리 스테이징 체험은 [전용 리허설 가이드](serviq_staging_release.md)의 명령을 사용하세요.
 2. `http://localhost:8080`에 접속합니다. 현재 기본 로컬 호환 인증은 별도 로그인 화면이 없으며 production OIDC가 아닙니다. 로컬 인증 사용 시 서버 Identity 설정을 따릅니다. Frontend 개발 서버는 `VITE_API_MODE=http`를 사용해야 하며 Mock은 실제 입력 경로가 아닙니다.
 3. HTTP 모드의 빈 서버 상태이면 온보딩으로 안내합니다. 기존 사용자는 정상 Dashboard로 진입하며 사이드바 **데이터 시작하기** 또는 Dashboard 빈 상태 CTA에서 다시 접근합니다. localStorage의 완료값으로 데이터 존재를 판단하지 않습니다. 예시 모드에서는 실제 데이터 조회/입력 명령을 실행하지 않고 HTTP 연결 안내만 표시합니다.
 4. 현재 권한으로 관리할 **매장명**을 등록합니다. 기존 사건/허용 source의 매장도 서버가 조회합니다.
@@ -69,4 +69,4 @@ Compose 이미지 빌드, migration, pgvector, API/nginx/Worker health와 실제
 
 모든 임의 Excel schema를 자동 이해하지 않습니다. 별칭 밖의 컬럼은 사용자 확인/수정이 필요하며 미지원 sheet 종류/수식/원장 필드를 추론하지 않습니다. 일반 파일의 semantic/LLM mapping, 실제 POS/ERP/VOC Connector, source 갱신/삭제 UI, 조직/매장 관리 전체, background file retention, production 로그인/OIDC/SSO/deploy는 미구현입니다. 오래된 Demo는 실제 freshness 정책에 따라 부족한 근거가 될 수 있습니다.
 
-MCP, LangChain 신규 Node Runtime, Tool Registry, Prompt Registry, production AI Release, 실제 외부 Action은 Day 28 구현으로 선언하지 않습니다. Day 29는 최신 정본 재확인 후 LangChain/MCP/Tool AX입니다.
+후속 읽기 도구와 Node Runtime은 [Day 29 문서](serviq_langchain_mcp.md)에 정리돼 있습니다. 파일 입력과 샘플 조사는 외부 POS/ERP에 데이터를 쓰지 않습니다.

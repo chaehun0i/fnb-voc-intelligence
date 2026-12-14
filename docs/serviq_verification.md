@@ -1,5 +1,7 @@
 # Day 26 — Verification과 Incident Golden Closed Loop
 
+> Day 26의 좁은 Closed Loop를 기록합니다. 이후 조사와 도구 구성은 [Multi-Agent](serviq_multi_agent.md), [LangChain/MCP](serviq_langchain_mcp.md)를 참고하세요.
+
 ## 목적 / 기준 main·Drive
 
 기준 main은 `d40af046e8400e4e84f789eaf2b4917d5448fe3c`(PR #49, Day 25)입니다. Issue #50과 `codex/day-26-verification-golden` 하나에서 작업합니다. 최신 Drive 폴더는 `ServIQ_v0.5_운영안전_실행계약_통합설계`이며 더 높은 semantic version은 확인되지 않았습니다. fallback은 사용하지 않았고 Drive 원문은 수정하지 않았습니다.

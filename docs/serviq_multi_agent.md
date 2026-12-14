@@ -1,5 +1,7 @@
 # Day 27 — Capability-aware 최소 Multi-Agent Investigation
 
+> 이 문서는 Day 27의 병렬 조사 범위를 기록합니다. 제한된 후속 재시도와 도구 연동은 [Loop/Harness](serviq_loop_harness.md), [LangChain/MCP](serviq_langchain_mcp.md)를 참고하세요.
+
 ## 목적 / 기준
 
 기준 main은 `b02b0802ca4fd5e4f4cdf24a1eccd71ca444cb9f`(PR #53 Architecture Simplification)입니다. 기능 완료 기준은 Day 26(PR #51)이며 리팩토링을 새 Day로 계산하지 않습니다. Issue #54, `codex/day-27-multi-agent-investigation` 하나에서 작업합니다.

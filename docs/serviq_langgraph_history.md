@@ -1,5 +1,7 @@
 # Day 23 LangGraph History Investigation
 
+> Day 23의 단일 History Workflow를 기록합니다. 이후 버전의 fan-out과 복구는 [Multi-Agent](serviq_multi_agent.md)와 [Loop/Harness](serviq_loop_harness.md)를 참고하세요.
+
 ## 목적
 
 Day 22 LLM Gateway 다음에 단일 History Investigation을 연결합니다. 실제 Incident 하나를 조사하고, 중단 후 같은 실행을 복구하며, 근거 출처와 실행 추적을 운영 화면에서 확인하는 작은 Vertical Slice입니다. LangGraph는 Incident 상태머신을 대체하지 않습니다.

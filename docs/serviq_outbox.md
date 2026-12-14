@@ -1,5 +1,7 @@
 # Day 16 ServIQ PostgreSQL Outbox Worker
 
+> Day 16의 이벤트 전달 책임을 기록합니다. 독립 Job 실행과 실제 Worker 운영 경로는 [Queue/Worker](serviq_job_queue.md)를 참고하세요.
+
 ## 목적
 
 인시던트 저장과 이벤트 기록을 같은 PostgreSQL 트랜잭션으로 처리하고, 기록된 이벤트를 별도 Worker에서 인수·검증·완료 처리합니다. 이벤트 누락을 줄이고 재시도와 실패 보관의 경계를 먼저 마련합니다.

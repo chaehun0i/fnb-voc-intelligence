@@ -1,5 +1,7 @@
 # ServIQ 프로젝트 구조 — AI Architecture Simplification
 
+현재 업무 및 운영 지원 범위는 [ServIQ 현재 상태](serviq_current_status.md)를 참고합니다.
+
 ## 코드를 찾는 기준
 
 `backend/`, `db/`, `frontend/` 실행 경계와 Day 26 Closed Loop를 유지하며 AI 코드를 다섯 책임으로 통합했습니다. **Decision, Intelligence, Workflow, Execution, AX**만 기억하면 Runtime을 찾을 수 있습니다. 상세 측정·검증·제한은 [Architecture Simplification](serviq_architecture_simplification.md)을 참고합니다.
@@ -54,7 +56,7 @@ Job Worker의 `src.infrastructure.jobs.runtime` 진입점과 Outbox dispatch·cl
 # backend 디렉터리
 uv sync --locked
 uv run --locked fastapi run --help
-uv run fastapi run
+uv run fastapi run --host 127.0.0.1
 # repository 루트
 uv run --extra dev ruff check .
 uv run --extra dev pytest
@@ -87,4 +89,6 @@ Day 30은 기존 AX 영역의 `models.py`/`projector.py`/`actions.py`/`explanati
 
 Day 31의 `ai/ax/validation.py`는 순수 과업/Session/Journey 계약, 기존 `measurement.py`는 표본·availability를 가진 지표 projection입니다. `application/user_validation.py`가 권한·동의·실제 Incident/Approval/AgentRun 상태·영속 멱등성을 연결하고 `api/routes/user_validation.py`는 bounded HTTP 경계를 제공합니다. 기존 ProductEvent repository와 UoW를 확장하며 additive `023_user_validation.sql`만 추가합니다. `features/ai/ValidationMode.tsx`와 `ValidationSummary.tsx`는 기존 화면의 선택형 관찰 모드와 관리자 요약입니다. 별도 Analytics framework나 Incident 상태 머신은 없습니다. [User Validation](serviq_user_validation.md)의 Synthetic 결과는 실제 사용자 검증이 아닙니다.
 
-production OIDC/SSO·deployment, 전체 retention/migration engine, 고급 Context enrichment·동적 Registry·자율 planner, public MCP endpoint, 외부 Action reconciliation 전체는 후속 범위입니다. 승인된 내부 실행을 실제 외부 변경과 구분하며 Jev Shadow 전체를 자동 실행하지 않습니다. 현재는 AX/AI MVP RC이지 Production Ready가 아닙니다. 다음은 실제 사용자 과업 관찰·AX friction 개선·Golden 재검증과 필요한 Productionization입니다.
+Day 32~33에서 `config/deployment.py`의 실행 환경 제한, `infrastructure/migrations.py`의 스키마 원장·체크섬 확인, `application/release_evidence.py`와 `api/routes/release_evidence.py`의 로컬 증거·관리자 조회를 연결했습니다. `compose.staging.yaml`과 `scripts/serviq_staging_*.py`가 격리 리허설을 구성하며, 관리자 화면은 `frontend/src/features/dashboard/`에 있습니다. [스테이징 실행](serviq_staging_release.md) · [보안 게이트](serviq_security_release_gate.md)
+
+운영 OIDC/SSO, 원격 배포, 공개 MCP endpoint, 실제 외부 Action reconciliation은 후속 범위입니다. 현재 운영 승격 판정은 **NO-GO**입니다.

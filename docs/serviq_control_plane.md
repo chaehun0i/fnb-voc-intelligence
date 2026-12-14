@@ -1,5 +1,7 @@
 # Day 20 Versioned Control Plane과 Settings
 
+> Day 20의 설정 버전과 서버 상한을 기록합니다. 이후 실행 연결은 [Jev](serviq_jev.md), [LLM Gateway](serviq_llm_gateway.md), [Loop/Harness](serviq_loop_harness.md)를 참고하세요.
+
 이 문서는 Day 20 종료 시점의 스냅샷입니다. 이후 Jev의 Shadow 연결과 설정 계약 확장은 [Day 21 문서](serviq_jev.md)를 참고하세요. LLM/Agent 실행 Runtime은 여전히 미연결입니다.
 
 ## 목적
