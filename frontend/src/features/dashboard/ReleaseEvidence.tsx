@@ -9,6 +9,7 @@ export interface SecurityReadinessView {
   critical_count: number | null;
   high_count: number | null;
   moderate_count: number | null;
+  python_advisory_count?: number | null;
   scan_timestamp: string | null;
   authentication_status: SecurityCheck;
   tenant_isolation_status: SecurityCheck;
@@ -115,9 +116,10 @@ function EvidenceDetails({ evidence }: { evidence: ReleaseEvidenceView }) {
 function SecurityReadiness({ evidence }: { evidence?: SecurityReadinessView }) {
   const fields = [
     ["의존성 감사", evidence?.dependency_status ?? "NOT_RUN"],
-    ["Critical", evidence?.critical_count],
-    ["High", evidence?.high_count],
-    ["Moderate", evidence?.moderate_count],
+    ["npm Critical", evidence?.critical_count],
+    ["npm High", evidence?.high_count],
+    ["npm Moderate", evidence?.moderate_count],
+    ["Python 권고", evidence?.python_advisory_count],
     ["감사 시각", evidence?.scan_timestamp],
     ["인증", evidence?.authentication_status ?? "NOT_RUN"],
     ["테넌트 격리", evidence?.tenant_isolation_status ?? "NOT_RUN"],
