@@ -39,6 +39,8 @@ Evidence 파일은 API에 읽기 전용으로 연결합니다. 고정 scope의 �
 
 위 명령은 로컬 리허설 증거를 수집합니다. CI는 npm 감사 인벤토리를 같은 Git SHA에 연결해 게시합니다. 필수 npm/Python 감사 증거가 함께 제출되지 않으면 의존성 검사는 `NOT_RUN`으로 남을 수 있습니다. 리허설과 보안 게이트의 결과는 관리자 화면에서 각각 확인합니다.
 
+실행 이미지의 Python 의존성 감사 결과를 추가할 때는 [Day 34 감사 증거 가이드](serviq_python_release_evidence.md)의 패키지 목록 내보내기와 보고서 입력 절차를 사용합니다.
+
 로컬 Evidence가 통과해도 릴리스 상태는 DRAFT입니다. 상위 상태의 운영 전제는 Drive Release Gate 문서를 따릅니다.
 
 ## 검증 범위와 운영 상태

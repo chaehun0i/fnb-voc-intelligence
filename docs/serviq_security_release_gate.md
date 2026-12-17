@@ -1,5 +1,7 @@
 # Day 33 보안 게이트와 스테이징 준비
 
+> Day 33 검증 기록입니다. 이후 격리 이미지의 Python 의존성 감사 증거를 제출하는 절차는 [Day 34 가이드](serviq_python_release_evidence.md)를 참고합니다.
+
 기준 main은 `69480eb5c27a34bdf5943b8477685a9a60a30b73`이다. [ServIQ v0.6 통합설계](https://drive.google.com/drive/folders/1TAnAUCbbw7YNlMn2R2iPicijIl_b86iT)의 ADR, 배포 완료 기준, Production Readiness, OIDC, Platform Engineering, Test Engineering, Data Governance, AI Runtime Release 본문을 사용했다. 이전 버전으로 대체하지 않았다. [작업 이슈 #66](https://github.com/chaehun0i/fnb-voc-intelligence/issues/66)
 
 ## 변경 범위
