@@ -133,6 +133,8 @@ Day 32의 격리 Compose 구성, 합성 리허설과 관리자 Release Evidence�
 
 Day 33의 필수 보안 검사, 의존성 증거와 운영 차단 기준은 [보안 게이트와 스테이징 준비](docs/serviq_security_release_gate.md)를 참고하세요.
 
+Day 34의 실행 이미지 Python 패키지 감사 결과를 기록하려면 [Python 의존성 감사 증거](docs/serviq_python_release_evidence.md)를 참고하세요.
+
 ### 처음 체험하는 순서
 
 실제 API 모드에서 로그인 → 매장 확인 → [샘플 또는 Excel/CSV 입력](docs/serviq_onboarding_import.md) → 시작 체크리스트의 Incident 열기 → 조사 시작 → AI Brief/근거/다음 행동 확인 → 기존 Review에서 승인/반려 → 내부 실행 기록/Verification 결과 확인 순서입니다. 승인 ≠ 실행이며 실행은 INTERNAL_RECORD_ONLY, 검증은 SIMULATED입니다. 서버 오류를 Mock으로 대체하지 않습니다. 후속은 사용자 과업 관찰과 AX friction 개선·Productionization입니다.

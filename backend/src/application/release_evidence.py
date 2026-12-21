@@ -33,15 +33,33 @@ class SecurityScan(BaseModel):
     scanner_version: Annotated[str, Field(pattern=r"^\d{1,3}\.\d{1,3}\.\d{1,3}$")]
     result: Literal["PASS", "FAIL", "NOT_RUN"]
     counts: DependencyCounts | None = None
+    advisory_count: Annotated[int, Field(ge=0, strict=True)] | None = None
+    audited_image_digest: Digest | None = None
     artifact_reference: Literal["npm-audit.json", "python-audit.json"]
     artifact_checksum: Digest
-    known_limitations: tuple[Literal["LOCKFILE_ONLY", "DEPLOYMENT_IMPACT_NOT_VERIFIED"], ...] = ()
+    known_limitations: tuple[Literal["LOCKFILE_ONLY", "DEPLOYMENT_IMPACT_NOT_VERIFIED",
+                                    "PYTHON_PACKAGES_ONLY"], ...] = ()
 
     @model_validator(mode="after")
     def validate_scan(self):
         expected = "npm-audit.json" if self.scan_type == "NPM_AUDIT" else "python-audit.json"
-        if self.artifact_reference != expected or (self.result == "NOT_RUN") != (self.counts is None):
+        if self.artifact_reference != expected:
             raise ValueError("INVALID_SECURITY_SCAN")
+        if self.scan_type == "PYTHON_AUDIT":
+            if (
+                self.counts is not None
+                or self.audited_image_digest is None
+                or (self.result == "NOT_RUN") != (self.advisory_count is None)
+                or (self.result == "PASS" and self.advisory_count != 0)
+                or (self.result == "FAIL" and not self.advisory_count)
+            ):
+                raise ValueError("INVALID_PYTHON_AUDIT")
+            return self
+        if (
+            self.advisory_count is not None or self.audited_image_digest is not None
+            or (self.result == "NOT_RUN") != (self.counts is None)
+        ):
+            raise ValueError("INVALID_NPM_AUDIT")
         if self.counts is not None and (self.result == "PASS") == bool(
             self.counts.critical or self.counts.high
         ):
@@ -99,6 +117,9 @@ class ReleaseEvidence(BaseModel):
                 raise ValueError("SECURITY_EVIDENCE_REVISION_MISMATCH")
             if len({scan.scan_type for scan in scans}) != len(scans):
                 raise ValueError("DUPLICATE_SECURITY_SCAN")
+            if any(scan.scan_type == "PYTHON_AUDIT" and scan.audited_image_digest != self.backend_image_digest
+                   for scan in scans):
+                raise ValueError("PYTHON_AUDIT_IMAGE_MISMATCH")
         if self.local_rehearsal_status == "PASS" and (
             self.readiness != "READY"
             or any(result != "PASS" for result in (self.golden_result, self.security_result, self.user_validation_result))
@@ -117,6 +138,7 @@ class SecurityReadiness(BaseModel):
     critical_count: int | None
     high_count: int | None
     moderate_count: int | None
+    python_advisory_count: int | None = None
     scan_timestamp: AwareDatetime | None
     authentication_status: CheckStatus
     tenant_isolation_status: CheckStatus
@@ -133,14 +155,12 @@ class ReleaseEvidenceResponse(ReleaseEvidence):
 
 def present_evidence(evidence: ReleaseEvidence) -> ReleaseEvidenceResponse:
     security = evidence.security_evidence or SecurityEvidence()
-    scans = [scan for scan in security.scans if scan.counts is not None]
-    totals = DependencyCounts(
-        critical=sum(scan.counts.critical for scan in scans if scan.counts),
-        high=sum(scan.counts.high for scan in scans if scan.counts),
-        moderate=sum(scan.counts.moderate for scan in scans if scan.counts),
-    ) if scans else None
+    scans = {scan.scan_type: scan for scan in security.scans if scan.result != "NOT_RUN"}
+    npm = scans.get("NPM_AUDIT")
+    python = scans.get("PYTHON_AUDIT")
+    totals = npm.counts if npm else None
     dependency_status: CheckStatus = (
-        "FAIL" if any(scan.result == "FAIL" for scan in scans)
+        "FAIL" if any(scan.result == "FAIL" for scan in scans.values())
         else "PASS" if len(scans) == 2
         else "NOT_RUN"
     )
@@ -156,7 +176,8 @@ def present_evidence(evidence: ReleaseEvidence) -> ReleaseEvidenceResponse:
         critical_count=totals.critical if totals else None,
         high_count=totals.high if totals else None,
         moderate_count=totals.moderate if totals else None,
-        scan_timestamp=max((scan.scan_timestamp for scan in scans), default=None),
+        python_advisory_count=python.advisory_count if python else None,
+        scan_timestamp=max((scan.scan_timestamp for scan in scans.values()), default=None),
         authentication_status=security.authentication.status,
         tenant_isolation_status=security.tenant_isolation.status,
         secret_exposure_status=security.secret_exposure.status,

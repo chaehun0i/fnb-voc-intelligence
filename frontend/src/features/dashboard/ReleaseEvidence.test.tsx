@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { ReleaseEvidence, releaseEvidencePreview } from "./ReleaseEvidence";
 
@@ -41,3 +41,25 @@ it("does not infer a security pass from legacy evidence", () => {
   expect(screen.getAllByText("NOT_RUN")).toHaveLength(5);
   expect(screen.queryByText("GO")).not.toBeInTheDocument();
 });
+
+it.each([[null, "미확인"], [0, "0"], [4, "4"]] as const)(
+  "shows Python audit coverage independently of npm severity (%s)",
+  (python_advisory_count, label) => {
+    if (!("evidence" in releaseEvidencePreview) || !releaseEvidencePreview.evidence.security_readiness) {
+      throw new Error("Missing preview security evidence");
+    }
+    const evidence = {
+      ...releaseEvidencePreview.evidence,
+      security_readiness: {
+        ...releaseEvidencePreview.evidence.security_readiness,
+        verification_source: "RELEASE_EVIDENCE" as const,
+        critical_count: 0,
+        python_advisory_count,
+      },
+    };
+    render(<ReleaseEvidence state={{ status: "blocked", evidence }} />);
+    const field = screen.getByText("Python 권고").parentElement!;
+    expect(within(field).getByText(label)).toBeInTheDocument();
+    expect(within(screen.getByText("npm Critical").parentElement!).getByText("0")).toBeInTheDocument();
+  },
+);
