@@ -31,7 +31,7 @@ from src.domain.config.resolution import ConfigResolver
 from src.domain.incidents.enums import IncidentStatus, Severity
 from src.domain.incidents.models import Incident, StateTransition
 from src.infrastructure.access_unit_of_work import AccessPersistence
-from src.infrastructure.auth.local_identity_provider import configured_identity_provider
+from src.infrastructure.auth.configuration import configured_identity_provider
 from src.infrastructure.dashboard_projection import (
     MemoryDashboardProjection,
     PostgresDashboardProjection,
@@ -102,7 +102,7 @@ def create_app(
     app.include_router(agent_runs_router)
     app.include_router(user_validation_router)
     app.include_router(data_intake_router)
-    app.state.identity_provider = identity_provider or configured_identity_provider()
+    app.state.identity_provider = identity_provider or configured_identity_provider(environment)
     repo = repository if repository is not None else configured_repository()
     app.state.access_persistence = AccessPersistence(repo)
     app.state.config_resolver = ConfigResolver()
